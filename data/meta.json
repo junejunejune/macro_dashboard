@@ -1,99 +1,99 @@
 {
   "datasets": {
     "krw_value": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "money_supply": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "kr_rates": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "us_rates": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "us_debt": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "treasury_composition": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "treasury_issuance": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "us_macro": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "us_claims": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "markets": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "events": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "risk": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "fiscal": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "demog": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "auctions": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "tga": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "deficit": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "avgrate": {
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z",
-      "updated": "2026-12-09T06:31:07.877Z"
+      "updated": "2026-12-10T10:14:04.202Z"
     },
     "schd": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "china_gold": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null,
       "failedAt": "2026-12-01T10:28:59.504Z"
     },
     "wgc_cb": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     },
     "termprem": {
-      "updated": "2026-12-09T06:31:07.877Z",
+      "updated": "2026-12-10T10:14:04.202Z",
       "error": null
     }
   },
-  "checked": "2026-12-09T06:31:07.877Z"
+  "checked": "2026-12-10T10:14:04.202Z"
 }
