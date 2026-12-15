@@ -186,7 +186,9 @@ const jobs = {
 
   // 미국 증시·금(일별 종가, 2019~). 지수는 포인트, 종목은 달러(액면분할 반영), 금은 달러/온스
   async markets() {
-    const syms = { dji: '^DJI', ixic: '^IXIC', gold: 'GC=F', aapl: 'AAPL', msft: 'MSFT', googl: 'GOOGL', amzn: 'AMZN', meta: 'META', nvda: 'NVDA', tsla: 'TSLA' };
+    const syms = { dji: '^DJI', ixic: '^IXIC', gold: 'GC=F', aapl: 'AAPL', msft: 'MSFT', googl: 'GOOGL', amzn: 'AMZN', meta: 'META', nvda: 'NVDA', tsla: 'TSLA',
+      // AI 성장 기업(기회 신호 탭)
+      avgo: 'AVGO', amd: 'AMD', pltr: 'PLTR', orcl: 'ORCL', crm: 'CRM', now: 'NOW', crwd: 'CRWD', anet: 'ANET' };
     const data = {};
     for (const [k, sym] of Object.entries(syms)) data[k] = await yahooDaily(sym, '2019-01-01');
     const days = [...data.ixic.keys()].sort(); // 나스닥 거래일 기준
@@ -355,6 +357,77 @@ const jobs = {
       const c = cap.get(m + '-01'), g = gdp.get(m + '-01');
       return { month: m, sahm: sahm.get(m + '-01') ?? null, mktcap: c != null ? round(c / 1e6, 2) : null, gdp: g != null ? round(g / 1e3, 2) : null, buffett: c != null && g != null ? round(c / 1e3 / g * 100, 1) : null };
     }), ['month', 'sahm', 'mktcap', 'gdp', 'buffett']);
+  },
+
+  // 관심 기업 재무(미 SEC 공시 XBRL): 현금·부채·잉여현금흐름(최근 12개월)·매출총이익률·시가총액
+  // 금액은 십억 달러. 회사마다 쓰는 계정 이름이 달라 후보를 차례로 찾습니다.
+  // SEC는 User-Agent에 연락처를 권장합니다. 저장소 Secret SEC_USER_AGENT에 "이름 이메일"을 넣으면 그 값을 씁니다.
+  async firms() {
+    const UA = process.env.SEC_USER_AGENT || 'macro-dashboard personal research';
+    const list = [
+      ['AAPL', 320193, '애플', 'm7'], ['MSFT', 789019, '마이크로소프트', 'm7'], ['GOOGL', 1652044, '알파벳', 'm7'], ['AMZN', 1018724, '아마존', 'm7'],
+      ['META', 1326801, '메타', 'm7'], ['NVDA', 1045810, '엔비디아', 'm7'], ['TSLA', 1318605, '테슬라', 'm7'],
+      ['AVGO', 1730168, '브로드컴', 'ai'], ['AMD', 2488, 'AMD', 'ai'], ['PLTR', 1321655, '팔란티어', 'ai'], ['ORCL', 1341439, '오라클', 'ai'],
+      ['CRM', 1108524, '세일즈포스', 'ai'], ['NOW', 1373715, '서비스나우', 'ai'], ['CRWD', 1535527, '크라우드스트라이크', 'ai'], ['ANET', 1596532, '아리스타', 'ai'],
+    ];
+    const DAY = 864e5;
+    const dur = (f) => (Date.parse(f.end) - Date.parse(f.start)) / DAY;
+    const near = (x, t, tol) => Math.abs(Date.parse(x) - t) < tol * DAY;
+    const out = [];
+    for (const [tk, cik, name, group] of list) {
+      const { stdout } = await run('curl', ['-sfL', '-m', '90', '-A', UA, `https://data.sec.gov/api/xbrl/companyfacts/CIK${String(cik).padStart(10, '0')}.json`], { maxBuffer: 1 << 28 });
+      const facts = JSON.parse(stdout).facts, g = facts['us-gaap'] || {};
+      const of = (k, unit = 'USD') => (g[k]?.units?.[unit] || []).filter((f) => /^10-[KQ]/.test(f.form));
+      const lastEnd = (a) => a.reduce((m, f) => (f.end > m ? f.end : m), '');
+      // 잔액(instant): 기준일 값. 후보 계정 중 그 날짜 값이 있는 첫 번째
+      const at = (ks, end) => { for (const k of ks) { const f = of(k).filter((x) => !x.start && x.end === end).at(-1); if (f) return f.val; } return null; };
+      // 기간(duration) 최근 12개월 = 마지막 연간 + 올해 누적 − 작년 같은 기간 누적. 후보 중 가장 최근 자료가 있는 계정
+      const ttm = (ks) => {
+        const cands = ks.map((k) => of(k).filter((f) => f.start)).filter((a) => a.length);
+        if (!cands.length) return null;
+        const a = cands.reduce((m, c) => (lastEnd(c) > lastEnd(m) ? c : m));
+        const e = lastEnd(a), ends = a.filter((f) => f.end === e);
+        const ann0 = ends.find((f) => dur(f) > 350);
+        if (ann0) return { end: e, v: ann0.val };
+        const last = ends.reduce((m, f) => (dur(f) > dur(m) ? f : m)); // 올해 누적(YTD)
+        const d = dur(last);
+        const prev = a.find((f) => near(f.end, Date.parse(last.end) - 365 * DAY, 12) && Math.abs(dur(f) - d) < 12);
+        const ann = a.find((f) => dur(f) > 350 && near(f.end, Date.parse(last.start) - DAY, 12));
+        if (!prev || !ann) return null;
+        return { end: e, v: ann.val + last.val - prev.val };
+      };
+      const cashKeys = ['CashAndCashEquivalentsAtCarryingValue', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents'];
+      const end = lastEnd(cashKeys.flatMap((k) => of(k).filter((f) => !f.start)));
+      const cash0 = at(cashKeys, end) || 0;
+      const sti = at(['MarketableSecuritiesCurrent', 'ShortTermInvestments', 'AvailableForSaleSecuritiesDebtSecuritiesCurrent', 'ShortTermInvestmentsExcludingCashAndCashEquivalents'], end) || 0;
+      const lti = at(['MarketableSecuritiesNoncurrent', 'AvailableForSaleSecuritiesDebtSecuritiesNoncurrent', 'LongTermInvestments'], end) || 0;
+      // 부채: 장기(비유동) + 1년 안 만기 + 단기 차입(CP 등). 없으면 총액 계정
+      const ncur = at(['LongTermDebtNoncurrent', 'LongTermNotesAndLoans', 'LongTermDebtAndCapitalLeaseObligations', 'SeniorLongTermNotes'], end);
+      const cur = at(['LongTermDebtCurrent', 'DebtCurrent', 'NotesPayableCurrent', 'LongTermDebtAndCapitalLeaseObligationsCurrent'], end) || 0;
+      const st = at(['CommercialPaper', 'ShortTermBorrowings'], end) || 0;
+      let debt = ncur !== null ? ncur + cur + st : (at(['LongTermDebt', 'DebtInstrumentCarryingAmount', 'DebtLongtermAndShorttermCombinedAmount'], end) ?? cur) + st;
+      const ocf = ttm(['NetCashProvidedByUsedInOperatingActivities']);
+      const capex = ttm(['PaymentsToAcquirePropertyPlantAndEquipment', 'PaymentsToAcquireProductiveAssets', 'PaymentsToAcquireOtherPropertyPlantAndEquipment']);
+      const rev = ttm(['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'RevenueFromContractWithCustomerIncludingAssessedTax', 'SalesRevenueNet']);
+      const gp = ttm(['GrossProfit']);
+      const buy = ttm(['PaymentsForRepurchaseOfCommonStock']);
+      const acq = ttm(['PaymentsToAcquireBusinessesNetOfCashAcquired']);
+      // 주식 수: 표지(dei) 합계 → 희석 가중평균(최근 분기) → 재무상태표 주식 수
+      const dei = (facts.dei?.EntityCommonStockSharesOutstanding?.units?.shares || []);
+      const de = lastEnd(dei);
+      let shares = de >= '2025' ? [...new Map(dei.filter((f) => f.end === de).map((f) => [f.val, f.val])).values()].reduce((t, v) => t + v, 0) : 0;
+      if (!shares) { const w = of('WeightedAverageNumberOfDilutedSharesOutstanding', 'shares').filter((f) => f.start); const we = lastEnd(w); const q = w.filter((f) => f.end === we).reduce((m, f) => (!m || dur(f) < dur(m) ? f : m), null); shares = q?.val || 0; }
+      if (!shares) { const c = of('CommonStockSharesOutstanding', 'shares'); shares = c.filter((f) => f.end === lastEnd(c)).at(-1)?.val || 0; }
+      let price = null;
+      try { const p = await yahooDaily(tk, new Date(Date.now() - 10 * DAY).toISOString().slice(0, 10)); price = [...p.values()].at(-1); } catch { /* 가격 없음 */ }
+      const B = (v) => (v == null ? null : round(v / 1e9, 2));
+      const cash = cash0 + sti;
+      const fcf = ocf ? ocf.v - (capex?.v || 0) : null;
+      const gm0 = rev && gp ? gp.v / rev.v * 100 : null, gm = gm0 !== null && gm0 > 5 ? gm0 : null; // 매출총이익을 따로 공시하지 않거나(알파벳·메타) 값이 이상한 경우(아마존) 비움
+      out.push({ ticker: tk, name, group, asof: end, cash: B(cash), lt_inv: B(lti), debt: B(debt), net_cash: B(cash + lti - debt), ocf_ttm: B(ocf?.v), capex_ttm: B(capex?.v), fcf_ttm: B(fcf), rev_ttm: B(rev?.v), gm: round(gm, 1), buyback_ttm: B(buy?.v), acq_ttm: B(acq?.v), shares_m: round(shares / 1e6, 1), price: round(price, 2), mktcap: price && shares ? B(price * shares) : null });
+      await new Promise((r) => setTimeout(r, 300)); // SEC 요청 간격
+    }
+    save('firms.csv', out, ['ticker', 'name', 'group', 'asof', 'cash', 'lt_inv', 'debt', 'net_cash', 'ocf_ttm', 'capex_ttm', 'fcf_ttm', 'rev_ttm', 'gm', 'buyback_ttm', 'acq_ttm', 'shares_m', 'price', 'mktcap'], 10);
   },
 
   // 최근 이벤트(각 종류 직전 3개): 연준·한국은행 기준금리 변경, 미국 고용·CPI 발표

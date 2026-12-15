@@ -20,7 +20,7 @@ try { const t = localStorage.getItem('mx-theme'); if (t === 'light' || t === 'da
 // data/*.csv 를 읽고, 아래 페이지 스크립트가 쓰는 dash.calc / dash.data / dash.draw 를 제공합니다.
 // 새 CSV를 추가하면 FILES에 이름을 넣으세요.
 window.dash = (() => {
-  const FILES = ['krw_value', 'money_supply', 'kr_rates', 'us_rates', 'us_macro', 'us_claims', 'markets', 'schd', 'schd_div', 'china_gold', 'wgc_cb', 'termprem', 'risk', 'events', 'fiscal', 'demog', 'auctions', 'tga', 'deficit', 'avgrate', 'us_debt', 'treasury_composition', 'treasury_issuance', 'opp_weekly', 'opp_macro'];
+  const FILES = ['krw_value', 'money_supply', 'kr_rates', 'us_rates', 'us_macro', 'us_claims', 'markets', 'schd', 'schd_div', 'china_gold', 'wgc_cb', 'termprem', 'risk', 'events', 'fiscal', 'demog', 'auctions', 'tga', 'deficit', 'avgrate', 'us_debt', 'treasury_composition', 'treasury_issuance', 'opp_weekly', 'opp_macro', 'firms'];
   const raw = {}, calcs = {}, cache = {}, draws = [];
   let status = 'loading';
   const runOne = (name, fn) => document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => {
@@ -142,6 +142,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .mx-tile small .mx-up { color: var(--s4); }
 .mx-tile small .mx-down { color: var(--s1); }
 .mx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
+.mx-full { grid-column: 1 / -1; }
 .mx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
 .mx-card h3 { margin: 0; font-size: 15.5px; font-weight: var(--cds-font-weight-medium); line-height: 1.4; text-wrap: balance; }
 .mx-card p { margin: 0; font-size: 13px; color: var(--color-fg-muted); line-height: 1.55; }
@@ -281,6 +282,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <button class="mx-tab" role="tab" data-tab="markets" data-group="mkt" aria-selected="false" hidden>증시·금</button>
       <button class="mx-tab" role="tab" data-tab="risk" data-group="mkt" aria-selected="false" hidden>유가·달러·위험</button>
       <button class="mx-tab" role="tab" data-tab="opp" data-group="mkt" aria-selected="false" hidden>기회 신호</button>
+      <button class="mx-tab" role="tab" data-tab="firms" data-group="mkt" aria-selected="false" hidden>관심 기업</button>
       <button class="mx-tab" role="tab" data-tab="us-debt" data-group="long" aria-selected="false" hidden>부채·국채</button>
       <button class="mx-tab" role="tab" data-tab="demog" data-group="long" aria-selected="false" hidden>인구</button>
     </div>
@@ -297,6 +299,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   <section class="mx-sec" id="summary" data-sec="summary">
     <h2>요약</h2>
     <ul class="mx-brief" data-draw="b-summary" aria-label="요약 최근 동향 요약"></ul>
+    <div class="mx-card mx-guide" id="risk-guide">
+      <h3>거시 위험 신호</h3>
+      <p class="mx-sub">데이터로 자동 판단합니다. <span class="mx-chip mx-warn">주의</span>는 경기·시장에 부담이 되는 쪽, <span class="mx-chip mx-ok">완화</span>는 부담이 줄어드는 쪽입니다. 위험 신호가 많아질수록 현금을 지키며 기회를 기다릴 때입니다.</p>
+      <p class="mx-verdict" data-draw="macro-verdict"></p>
+      <ul class="mx-check" data-draw="macro-risk"></ul>
+    </div>
     <div class="mx-group">
       <h3>원화 가치·통화량</h3>
       <div class="mx-tiles">
@@ -633,13 +641,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       </details>
     </div>
     <div class="mx-grid">
-      <div class="mx-card" id="card-dd"><h3>고점 대비 하락률 (%)</h3><p>나스닥과 M7 동일가중 지수가 그때까지의 최고점보다 얼마나 내려와 있는지. 점선은 −20%(약세장 기준).</p><div class="mx-chart" data-draw="ch-dd" data-source="opp_dd"></div>
+      <div class="mx-card" id="card-dd"><h3>고점 대비 하락률 (%)</h3><p>나스닥, M7 동일가중 지수, AI 성장 기업 8곳 동일가중 지수가 그때까지의 최고점보다 얼마나 내려와 있는지. 점선은 −20%(약세장 기준).</p><div class="mx-chart" data-draw="ch-dd" data-source="opp_dd"></div>
         <p class="mx-trend" data-draw="t-dd"></p>
-        <details class="mx-how" open><summary>이 차트 읽는 법</summary><ul><li>0%면 지금이 최고점, −20%면 최고점보다 20% 싼 상태입니다. 2019년 이후 데이터 기준입니다.</li><li>보통 −10%는 조정, −20% 이하는 약세장으로 부릅니다. 좋은 기업을 싸게 살 기회는 대개 약세장에서 옵니다.</li><li>M7은 AI 시대의 대표 기업들이라, 이 선이 깊게 내려가면 "좋은 기업이 같이 싸진" 상황인지 아래 표에서 종목별로 확인하세요.</li></ul></details>
-      </div>
-      <div class="mx-card" id="card-m7dd"><h3>M7 종목별 위치</h3><p>각 종목이 최근 52주 최고가·최저가 사이 어디에 있는지.</p>
-        <div class="mx-tablewrap"><table class="mx-table" aria-label="M7 종목별 52주 고점 대비"><thead><tr><th>종목</th><th>현재가</th><th>52주 고점 대비</th><th>52주 저점 대비</th><th>1년 수익률</th></tr></thead><tbody data-draw="tb-m7dd" data-source="markets"></tbody></table></div>
-        <details class="mx-how" open><summary>이 표 읽는 법</summary><ul><li>고점 대비 −25%보다 많이 빠진 종목은 주황색으로 표시합니다. 해자가 그대로인데 시장 분위기 때문에 빠졌다면 관심 있게 볼 후보입니다.</li><li>주가만 보지 말고, 빠진 이유가 일시적인지(시장 공포, 일회성 비용) 구조적인지(경쟁자 등장, 가격 인하 경쟁)를 따로 확인해야 합니다.</li></ul></details>
+        <details class="mx-how" open><summary>이 차트 읽는 법</summary><ul><li>0%면 지금이 최고점, −20%면 최고점보다 20% 싼 상태입니다. 2019년 이후 데이터 기준입니다.</li><li>보통 −10%는 조정, −20% 이하는 약세장으로 부릅니다. 좋은 기업을 싸게 살 기회는 대개 약세장에서 옵니다.</li><li>M7은 AI 시대의 대표 기업들이라, 이 선이 깊게 내려가면 "좋은 기업이 같이 싸진" 상황인지 관심 기업 탭에서 종목별로 확인하세요.</li></ul></details>
       </div>
       <div class="mx-card" id="card-buffett"><h3>버핏 지표 (주식 시가총액 ÷ GDP, %)</h3><p>미국 비금융 기업 주식 시가총액을 명목 GDP로 나눈 값. 분기 자료라 2~3개월 늦게 나옵니다.</p><div class="mx-chart" data-draw="ch-buffett" data-source="opp_macro"></div>
         <p class="mx-trend" data-draw="t-buffett"></p>
@@ -660,6 +664,38 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <div class="mx-card" id="card-liq"><h3>연준 순유동성 (조 달러)</h3><p>연준 총자산 − 역레포 − 재무부 계좌(TGA). 시장에 실제로 풀려 있는 돈의 근사치. 2007년부터.</p><div class="mx-chart" data-draw="ch-liq" data-source="opp_weekly"></div>
         <p class="mx-trend" data-draw="t-liq"></p>
         <details class="mx-how" open><summary>이 차트 읽는 법</summary><ul><li>연준이 자산을 늘리면(양적완화) 돈이 풀리고, 역레포나 재무부 계좌에 돈이 쌓이면 그만큼 시장에서 빠집니다.</li><li>2020~2021년처럼 순유동성이 빠르게 늘면 주가가 함께 오르는 경향이 있었고, 2022년처럼 줄면 주가에 부담이었습니다. 기회 판단의 보조 지표로 봅니다.</li></ul></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 관심 기업 -->
+  <section class="mx-sec" id="firms" data-sec="firms" hidden>
+    <h2>관심 기업</h2>
+    <ul class="mx-brief" data-draw="b-firms" aria-label="관심 기업 최근 동향 요약"></ul>
+    <div class="mx-card mx-guide" id="firms-guide">
+      <h3>이 탭 쉽게 읽기</h3>
+      <p class="mx-lead">한 줄 요약: AI 시대에 <b>현금이 넉넉해서 유망한 스타트업을 사들일 수 있는 기업</b>과, 그 기업들의 주가가 <b>지금 싼지</b>를 함께 봅니다. M7과 떠오르는 AI 기업 8곳(브로드컴, AMD, 팔란티어, 오라클, 세일즈포스, 서비스나우, 크라우드스트라이크, 아리스타)을 추적합니다.</p>
+      <div class="mx-flow" aria-label="현금이 해자가 되는 경로">
+        <span>현금·잉여현금흐름</span><i>→</i><span>유망 스타트업·기술 인수<br><small>경쟁자가 될 회사를 미리 흡수</small></span><i>→</i><span>생태계 확장<br><small>고객이 떠나기 어려워짐</small></span><i>→</i><span>가격 경쟁 없이<br>높은 이익률 유지</span>
+      </div>
+      <details class="mx-how" open>
+        <summary>무엇을 유의해서 볼까</summary>
+        <ul>
+          <li><b>인수 여력 = 순현금 + 최근 1년 잉여현금흐름(FCF)</b>. 빚을 다 갚고도 남는 돈에, 1년 동안 사업으로 새로 버는 돈을 더한 값입니다. 빚을 내서 인수할 수도 있지만, 여기서는 "자기 돈으로 살 수 있는 규모"를 봅니다.</li>
+          <li><b>설비투자 ÷ 영업현금흐름</b>이 높으면 번 돈 대부분을 AI 데이터센터에 쓰고 있다는 뜻입니다. 현금이 많아도 인수에 쓸 여유는 줄어듭니다. 70%를 넘으면 주황색으로 표시합니다.</li>
+          <li><b>매출총이익률</b>이 높고 안정적이면 가격을 깎지 않아도 되는 해자의 증거입니다. 일부 회사는 매출총이익을 따로 공시하지 않아 비어 있습니다.</li>
+          <li>재무 숫자는 미 SEC에 낸 가장 최근 분기 보고서(10-Q·10-K) 기준이라 회사마다 기준일이 조금 다릅니다. 실제 인수는 반독점 규제가 큰 변수입니다. 빅테크는 직접 인수 대신 지분 투자·인재 영입 방식도 많이 씁니다.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="mx-grid">
+      <div class="mx-card mx-full" id="card-firms"><h3>현금과 인수 여력 (억 달러)</h3><p>인수 여력이 큰 순서. 현금·투자 = 현금 + 단기·장기 투자증권.</p>
+        <div class="mx-tablewrap"><table class="mx-table" aria-label="관심 기업 현금과 인수 여력"><thead><tr><th>기업</th><th>현금·투자</th><th>부채</th><th>순현금</th><th>1년 FCF</th><th>인수 여력</th><th>시총 대비</th><th>설비투자÷영업CF</th><th>매출총이익률</th><th>기준일</th></tr></thead><tbody data-draw="tb-firms" data-source="firms"></tbody></table></div>
+        <p class="mx-trend" data-draw="t-firms"></p>
+      </div>
+      <div class="mx-card mx-full" id="card-m7dd"><h3>주가 위치 (M7 + AI 성장 기업)</h3><p>각 종목이 최근 52주 최고가·최저가 사이 어디에 있는지. 고점 대비 많이 빠진 순서.</p>
+        <div class="mx-tablewrap"><table class="mx-table" aria-label="관심 기업 52주 고점 대비"><thead><tr><th>종목</th><th>구분</th><th>현재가</th><th>52주 고점 대비</th><th>52주 저점 대비</th><th>1년 수익률</th></tr></thead><tbody data-draw="tb-m7dd" data-source="markets"></tbody></table></div>
+        <details class="mx-how" open><summary>이 표 읽는 법</summary><ul><li>고점 대비 −25%보다 많이 빠진 종목은 주황색으로 표시합니다. 위 표에서 인수 여력과 이익률이 탄탄한데 시장 분위기 때문에 빠졌다면 관심 있게 볼 후보입니다.</li><li>주가만 보지 말고, 빠진 이유가 일시적인지(시장 공포, 일회성 비용) 구조적인지(경쟁자 등장, 가격 인하 경쟁)를 따로 확인해야 합니다.</li></ul></details>
       </div>
     </div>
   </section>
@@ -922,6 +958,8 @@ dash.calc('claims', {
 
 // M7 동일가중 지수
 const M7 = [['aapl', '애플'], ['msft', '마이크로소프트'], ['googl', '알파벳'], ['amzn', '아마존'], ['meta', '메타'], ['nvda', '엔비디아'], ['tsla', '테슬라']];
+// 떠오르는 AI 기업(관심 기업 탭). 상장이 늦은 종목이 있어 지수는 모두 거래된 날부터
+const AIG = [['avgo', '브로드컴'], ['amd', 'AMD'], ['pltr', '팔란티어'], ['orcl', '오라클'], ['crm', '세일즈포스'], ['now', '서비스나우'], ['crwd', '크라우드스트라이크'], ['anet', '아리스타']];
 dash.calc('m7', {
   inputs: ['markets'],
   title: 'M7 동일가중 지수',
@@ -1792,7 +1830,7 @@ dash.draw('f-t10y', (el) => {
 
 // ---------- 탭과 기간 ----------
 (() => {
-  const ids = ['summary', 'krw', 'kr-rates', 'us-rates', 'us-macro', 'markets', 'risk', 'opp', 'us-debt', 'demog'];
+  const ids = ['summary', 'krw', 'kr-rates', 'us-rates', 'us-macro', 'markets', 'risk', 'opp', 'firms', 'us-debt', 'demog'];
   const groupOf = (id) => document.querySelector(`.mx-tab[data-tab="${id}"]`)?.dataset.group;
   const lastIn = {}; // 묶음마다 마지막으로 본 탭
   const open = (id) => {
@@ -1829,14 +1867,17 @@ dash.draw('f-t10y', (el) => {
 dash.calc('opp_dd', {
   inputs: ['markets', 'm7'],
   title: '고점 대비 하락률',
-  description: '나스닥과 M7 동일가중 지수의 그때까지 최고점 대비 하락률(%)',
+  description: '나스닥, M7 동일가중 지수, AI 성장 기업 동일가중 지수의 그때까지 최고점 대비 하락률(%)',
   fn: (mk, m7) => {
-    let hi = -Infinity, hm = -Infinity;
+    let hi = -Infinity, hm = -Infinity, ha = -Infinity, base = null;
+    const has = (r, k) => r[k] !== '' && r[k] !== null && r[k] !== undefined;
     const byM7 = new Map(m7.map((r) => [r.date, +r.m7]));
-    return mk.filter((r) => r.ixic !== '' && r.ixic !== null).map((r) => {
+    return mk.filter((r) => has(r, 'ixic')).map((r) => {
       const v = +r.ixic; hi = Math.max(hi, v);
       const m = byM7.get(r.date); if (m !== undefined) hm = Math.max(hm, m);
-      return { date: r.date, ixic: +((v / hi - 1) * 100).toFixed(2), m7: m === undefined ? null : +((m / hm - 1) * 100).toFixed(2) };
+      let a = null;
+      if (AIG.every(([k]) => has(r, k))) { if (!base) base = r; a = d3.mean(AIG, ([k]) => +r[k] / +base[k] * 100); ha = Math.max(ha, a); }
+      return { date: r.date, ixic: +((v / hi - 1) * 100).toFixed(2), m7: m === undefined ? null : +((m / hm - 1) * 100).toFixed(2), ai: a === null ? null : +((a / ha - 1) * 100).toFixed(2) };
     });
   },
 });
@@ -1878,10 +1919,11 @@ window.mxOpp = () => {
   {
     const L = mk.at(-1), t = new Date(L.date); t.setUTCFullYear(t.getUTCFullYear() - 1); const iso = t.toISOString().slice(0, 10);
     const yr = mk.filter((r) => r.date > iso);
-    const res = M7.map(([k, n]) => { const hi = d3.max(yr, (r) => (ok(r[k]) ? +r[k] : null)); return [n, (+lastOf(mk, k)[k] / hi - 1) * 100]; });
+    const all = [...M7, ...AIG].filter(([k]) => mk.some((r) => ok(r[k])));
+    const res = all.map(([k, n]) => { const hi = d3.max(yr, (r) => (ok(r[k]) ? +r[k] : null)); return [n, (+lastOf(mk, k)[k] / hi - 1) * 100]; }).sort((a, b) => a[1] - b[1]);
     const deep = res.filter(([, p]) => p <= -25);
-    items.push({ st: deep.length >= 3 ? 'ok' : 'mid', title: 'M7 종목별 할인',
-      text: `M7 중 52주 고점보다 25% 넘게 빠진 종목은 ${deep.length ? deep.map(([n, p]) => `${n}(${f1(p)}%)`).join(', ') : '없습니다'}${deep.length ? '입니다' : ''}. ${deep.length >= 3 ? '대표 기업 여러 곳이 함께 싸졌습니다.' : deep.length ? '개별 종목 이슈일 수 있으니 빠진 이유를 확인하세요.' : ''}` });
+    items.push({ st: deep.length >= 5 ? 'ok' : 'mid', title: '관심 기업 할인',
+      text: `관심 기업 ${all.length}곳 중 52주 고점보다 25% 넘게 빠진 곳은 ${deep.length}곳${deep.length ? `: ${deep.map(([n, p]) => `${n}(${f1(p)}%)`).join(', ')}` : ''}입니다. ${deep.length >= 5 ? '대표 기업 여러 곳이 함께 싸졌습니다.' : deep.length ? '개별 종목 이슈일 수 있으니 빠진 이유를 확인하세요.' : ''}` });
   }
   // 3. 버핏 지표
   {
@@ -1954,23 +1996,156 @@ dash.draw('tb-m7dd', (tb) => {
   const yr = mk.filter((r) => r.date > iso), ok = (v) => v !== null && v !== undefined && v !== '';
   let p0 = mk[0]; for (const r of mk) if (r.date <= iso) p0 = r;
   const pf = (v) => `${v >= 0 ? '+' : '−'}${d3.format('.1f')(Math.abs(v))}%`;
-  const rows = M7.map(([k, n]) => {
+  const rows = [...M7.map((x) => [...x, 'M7']), ...AIG.map((x) => [...x, 'AI 성장'])].filter(([k]) => mk.some((r) => ok(r[k]))).map(([k, n, g]) => {
     const v = +mk.filter((r) => ok(r[k])).at(-1)[k], hi = d3.max(yr, (r) => (ok(r[k]) ? +r[k] : null)), lo = d3.min(yr, (r) => (ok(r[k]) ? +r[k] : null));
-    return { n, v, dh: (v / hi - 1) * 100, dl: (v / lo - 1) * 100, y1: ok(p0[k]) ? (v / +p0[k] - 1) * 100 : null };
+    return { n, g, v, dh: (v / hi - 1) * 100, dl: (v / lo - 1) * 100, y1: ok(p0[k]) ? (v / +p0[k] - 1) * 100 : null };
   }).sort((a, b) => a.dh - b.dh);
   tb.replaceChildren(...rows.map((r) => {
     const tr = document.createElement('tr');
-    [r.n, '$' + d3.format(',.2f')(r.v), pf(r.dh), pf(r.dl), r.y1 === null ? '—' : pf(r.y1)].forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i === 2 && r.dh <= -25) td.className = 'mx-bad'; tr.appendChild(td); });
+    [r.n, r.g, '$' + d3.format(',.2f')(r.v), pf(r.dh), pf(r.dl), r.y1 === null ? '—' : pf(r.y1)].forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i === 3 && r.dh <= -25) td.className = 'mx-bad'; tr.appendChild(td); });
     return tr;
   }));
 });
 
-mx.ts('ch-dd', 'opp_dd', (el, rows) => mx.line(el, mx.cut(rows, 'date', 99), [{ key: 'ixic', label: '나스닥', width: 2.2 }, { key: 'm7', label: 'M7 지수', color: 'var(--s5)' }], { xKey: 'date', fmt: d3.format('.1f'), unit: '%', refY: -20, area: true, label: '나스닥과 M7 지수의 고점 대비 하락률' }));
+mx.ts('ch-dd', 'opp_dd', (el, rows) => mx.line(el, mx.cut(rows, 'date', 99), [{ key: 'ixic', label: '나스닥', width: 2.2 }, { key: 'm7', label: 'M7 지수', color: 'var(--s5)' }, { key: 'ai', label: 'AI 성장 8종목', color: 'var(--s2)' }], { xKey: 'date', fmt: d3.format('.1f'), unit: '%', refY: -20, label: '나스닥, M7, AI 성장 기업 지수의 고점 대비 하락률' }));
 mx.ts('ch-buffett', 'opp_macro', (el, rows) => mx.line(el, mx.cut(rows.filter((r) => r.buffett !== '' && r.buffett !== null), 'month', 99), [{ key: 'buffett', label: '버핏 지표', width: 2.2, color: 'var(--s2)' }], { xKey: 'month', quarterly: true, fmt: d3.format('.0f'), unit: '%', area: true, label: '미국 비금융 기업 주식 시가총액 ÷ GDP, 분기' }));
 mx.ts('ch-nfci', 'opp_weekly', (el, rows) => mx.line(el, mx.cut(rows, 'date', 99), [{ key: 'nfci', label: 'NFCI', width: 2, color: 'var(--s4)' }], { xKey: 'date', fmt: d3.format('.2f'), alert: { y: 0, label: '0 위 = 긴축·스트레스' }, label: '시카고 연은 금융환경지수 주간' }));
 mx.ts('ch-t10y3m', 'opp_weekly', (el, rows) => mx.line(el, mx.cut(rows, 'date', 99), [{ key: 't10y3m', label: '10년−3개월', width: 2, color: 'var(--s6)' }], { xKey: 'date', fmt: d3.format('+.2f'), unit: '%p', refY: 0, area: true, label: '미국 10년 − 3개월 국채 금리차 주간' }));
 mx.ts('ch-sahm', 'opp_macro', (el, rows) => mx.line(el, mx.cut(rows.filter((r) => r.sahm !== '' && r.sahm !== null), 'month', 99), [{ key: 'sahm', label: '삼 지표', width: 2, color: 'var(--s5)' }], { xKey: 'month', fmt: d3.format('.2f'), unit: '%p', alert: { y: 0.5, label: '0.5 침체 기준선' }, label: '삼 침체 지표 월별' }));
 mx.ts('ch-liq', 'opp_weekly', (el, rows) => mx.line(el, mx.cut(rows.filter((r) => r.liq !== '' && r.liq !== null), 'date', 99), [{ key: 'liq', label: '순유동성', width: 2.4, color: 'var(--s3)' }, { key: 'walcl', label: '연준 총자산', dash: '4 3' }], { xKey: 'date', fmt: d3.format('.2f'), unit: '조$', label: '연준 순유동성과 총자산 주간' }));
+</script>
+
+<script>
+// ---------- 관심 기업: 현금과 인수 여력 ----------
+window.mxFirms = (rows) => {
+  const n = (v) => (v === '' || v === null || v === undefined ? null : +v);
+  return rows.map((r) => {
+    const cash = n(r.cash) + (n(r.lt_inv) || 0), net = n(r.net_cash), fcf = n(r.fcf_ttm), cap = n(r.mktcap), ocf = n(r.ocf_ttm), cx = n(r.capex_ttm);
+    const power = net + (fcf || 0);
+    return { ...r, cashAll: cash, debt: n(r.debt), net, fcf, power, capPct: cap ? power / cap * 100 : null, cxr: ocf > 0 && cx !== null ? cx / ocf * 100 : null, gm: n(r.gm), acq: n(r.acq_ttm), cap };
+  }).sort((a, b) => b.power - a.power);
+};
+dash.draw('tb-firms', (tb) => {
+  const d = dash.data('firms');
+  if (d.status !== 'ok') { tb.replaceChildren(); return; }
+  const f0 = d3.format(',.0f'), f1 = d3.format('.1f'), sgn = (v) => (v === null ? '—' : (v < 0 ? '−' : '') + f0(Math.abs(v) * 10)); // 십억 → 억 달러
+  tb.replaceChildren(...window.mxFirms(d.data).map((r) => {
+    const tr = document.createElement('tr');
+    const cells = [
+      [r.name, ''], [sgn(r.cashAll), ''], [sgn(r.debt), ''], [sgn(r.net), r.net < 0 ? 'mx-bad' : 'mx-good'], [sgn(r.fcf), r.fcf < 0 ? 'mx-bad' : ''],
+      [sgn(r.power), r.power < 0 ? 'mx-bad' : r.power >= 100 ? 'mx-good' : ''], [r.capPct === null ? '—' : f1(r.capPct) + '%', ''],
+      [r.cxr === null ? '—' : f0(r.cxr) + '%', r.cxr >= 70 ? 'mx-bad' : ''], [r.gm === null ? '—' : f1(r.gm) + '%', r.gm >= 60 ? 'mx-good' : ''], [r.asof ? r.asof.slice(2).replace(/-/g, '.') : '—', ''],
+    ];
+    cells.forEach(([c, cls]) => { const td = document.createElement('td'); td.textContent = c; if (cls) td.className = cls; tr.appendChild(td); });
+    return tr;
+  }));
+});
+
+// ---------- 거시 위험 신호(요약 탭) ----------
+// [{st: 'warn'(주의)|'ok'(완화)|'mid', title, text}]
+window.mxMacro = () => {
+  const ids = ['us_rates', 'inflation', 'jobs', 'claims', 'events', 'risk', 'opp_weekly', 'opp_macro'];
+  const ds = ids.map((i) => dash.data(i));
+  if (ds.some((d) => d.status !== 'ok' || !Array.isArray(d.data) || !d.data.length)) return ds.some((d) => d.status === 'error') ? 'error' : null;
+  const [us, inf, jobs, cl, evs, rk, wk, mac] = ds.map((d) => d.data);
+  const ok = (v) => v !== null && v !== undefined && v !== '';
+  const f1 = d3.format('.1f'), f2 = d3.format('.2f');
+  const rows = (a, k) => a.filter((r) => ok(r[k]));
+  const back = (a, dk, k, months) => { const rs = rows(a, k), L = rs.at(-1), t = new Date(L[dk].length === 7 ? L[dk] + '-01' : L[dk]); t.setUTCMonth(t.getUTCMonth() - months); const iso = t.toISOString().slice(0, L[dk].length); let P = rs[0]; for (const r of rs) if (r[dk] <= iso) P = r; return [P, L]; };
+  const items = [];
+  // 1. 물가: 근원 PCE
+  {
+    const [P, L] = back(inf, 'month', 'core_pce_yoy', 3), v = +L.core_pce_yoy, d = v - +P.core_pce_yoy;
+    items.push({ st: v >= 3 || (v >= 2.5 && d >= 0.3) ? 'warn' : v < 2.5 && d <= 0 ? 'ok' : 'mid', title: '물가 (근원 PCE)',
+      text: `${+L.month.slice(5, 7)}월 ${f2(v)}%로 3개월 전보다 ${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}%p입니다. ${v >= 3 ? '연준 목표(2%)보다 한참 높아 금리 인하가 어렵습니다.' : d >= 0.3 ? '물가가 다시 오르고 있습니다.' : v < 2.5 ? '목표에 가까워지고 있습니다.' : ''}` });
+  }
+  // 2. 연준 방향
+  {
+    const f = evs.filter((e) => e.kind === 'fed').at(-1);
+    if (f) {
+      const days = (Date.now() - Date.parse(f.date)) / 864e5, c = +f.c, recent = days <= 183;
+      items.push({ st: recent && c > 0 ? 'warn' : recent && c < 0 ? 'ok' : 'mid', title: '연준 기준금리',
+        text: `마지막 변경은 ${f.date.slice(0, 4)}년 ${+f.date.slice(5, 7)}월 ${+f.date.slice(8, 10)}일 ${f2(Math.abs(c))}%p ${c > 0 ? '인상' : '인하'}(${f2(+f.a)}~${f2(+f.b)}%)입니다. ${recent ? (c > 0 ? '금리를 올리는 중이라 주식·채권 모두에 부담입니다.' : '금리를 내리는 중이라 부담이 줄어드는 방향입니다.') : '반년 넘게 동결 중입니다.'}` });
+    }
+  }
+  // 3. 장기 금리
+  {
+    const L = rows(us, 't10y').at(-1), v = +L.t10y, s = window.mxFive ? window.mxFive(us) : null;
+    items.push({ st: v >= 4.75 ? 'warn' : v < 4 ? 'ok' : 'mid', title: '미 10년물 금리',
+      text: `${f2(v)}%입니다. ${v >= 5 ? '5% 경계선 위로, 주식 밸류에이션과 대출 금리에 큰 부담입니다.' : v >= 4.75 ? '5% 경계선에 가깝습니다.' : v < 4 ? '부담이 크지 않은 수준입니다.' : ''}${s && s.daysAboveYr ? ` 최근 1년 중 ${s.daysAboveYr}거래일이 5% 이상이었습니다.` : ''}` });
+  }
+  // 4. 고용: 삼 지표와 3개월 평균 고용 증가
+  {
+    const sv = +rows(mac, 'sahm').at(-1).sahm, j = rows(jobs, 'payems_3m').at(-1), p3 = +j.payems_3m;
+    items.push({ st: sv >= 0.3 || p3 < 5 ? 'warn' : sv < 0.1 && p3 >= 10 ? 'ok' : 'mid', title: '고용',
+      text: `3개월 평균 월 ${f1(p3)}만 명 증가, 실업률 ${f1(+j.unrate)}%, 삼 지표 ${f2(sv)}%p입니다. ${sv >= 0.5 ? '침체 기준선을 넘었습니다.' : sv >= 0.3 ? '실업률이 오르기 시작했습니다.' : p3 < 5 ? '고용 증가가 크게 둔화됐습니다.' : '고용은 버티고 있습니다.'}` });
+  }
+  // 5. 실업수당 청구: 4주 평균이 1년 최저보다 얼마나 높은지
+  {
+    const rs = rows(cl, 'claims_4w'), L = rs.at(-1), t = new Date(L.date); t.setUTCFullYear(t.getUTCFullYear() - 1); const iso = t.toISOString().slice(0, 10);
+    const lo = d3.min(rs.filter((r) => r.date > iso), (r) => +r.claims_4w), up = (+L.claims_4w / lo - 1) * 100;
+    items.push({ st: up >= 20 ? 'warn' : up < 8 ? 'ok' : 'mid', title: '실업수당 신규 청구',
+      text: `4주 평균 ${f1(+L.claims_4w)}만 건으로 최근 1년 최저보다 ${f1(up)}% 높습니다. ${up >= 20 ? '해고가 늘고 있다는 신호입니다.' : '해고는 아직 많지 않습니다.'}` });
+  }
+  // 6. 신용
+  {
+    const [P, L] = back(rk, 'date', 'hy', 1), v = +L.hy, d = v - +P.hy;
+    items.push({ st: v >= 5 || d >= 0.75 ? 'warn' : v < 3.5 ? 'ok' : 'mid', title: '신용 (하이일드 스프레드)',
+      text: `${f2(v)}%p로 한 달 새 ${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}%p입니다. ${v >= 5 ? '기업 부도 걱정이 커졌습니다.' : d >= 0.75 ? '빠르게 벌어지고 있습니다.' : '신용 시장은 안정적입니다.'}` });
+  }
+  // 7. 금리차: 역전 또는 최근 6개월 안 역전 해소
+  {
+    const rs = rows(wk, 't10y3m'), L = rs.at(-1), v = +L.t10y3m, t = new Date(L.date); t.setUTCMonth(t.getUTCMonth() - 6); const iso = t.toISOString().slice(0, 10);
+    const recentInv = rs.some((r) => r.date >= iso && +r.t10y3m < 0);
+    items.push({ st: v < 0 || recentInv ? 'warn' : 'mid', title: '장단기 금리차 (10년−3개월)',
+      text: `${f2(v)}%p입니다. ${v < 0 ? '역전 상태로 침체 경고입니다.' : recentInv ? '최근 6개월 안에 역전이 풀렸습니다. 역사적으로 역전이 풀린 직후에 침체가 시작된 경우가 많습니다.' : '정상(장기 > 단기) 상태입니다.'}` });
+  }
+  // 8. 금융환경
+  {
+    const [P, L] = back(wk, 'date', 'nfci', 3), v = +L.nfci, d = v - +P.nfci;
+    items.push({ st: v > 0 || d >= 0.25 ? 'warn' : 'mid', title: '금융환경 (NFCI)',
+      text: `${f2(v)}로 3개월 전보다 ${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}입니다. ${v > 0 ? '평균보다 긴축된 상태입니다.' : d >= 0.25 ? '빠르게 빡빡해지고 있습니다.' : '돈은 아직 잘 돌고 있습니다.'}` });
+  }
+  // 9. 달러·유가 급등
+  {
+    const [Pd, Ld] = back(rk, 'date', 'dxy', 3), [Po, Lo] = back(rk, 'date', 'wti', 3);
+    const dd = (+Ld.dxy / +Pd.dxy - 1) * 100, dw = (+Lo.wti / +Po.wti - 1) * 100;
+    items.push({ st: dd >= 5 || dw >= 30 ? 'warn' : 'mid', title: '달러·유가 충격',
+      text: `3개월 동안 달러 인덱스 ${dd >= 0 ? '+' : '−'}${f1(Math.abs(dd))}%, WTI ${dw >= 0 ? '+' : '−'}${f1(Math.abs(dw))}%입니다. ${dd >= 5 ? '달러 급등은 신흥국과 원화에 부담입니다. ' : ''}${dw >= 30 ? '유가 급등은 물가를 다시 밀어올립니다.' : dd < 5 ? '급한 충격은 없습니다.' : ''}` });
+  }
+  // 10. 밸류에이션
+  {
+    const b = window.mxBuffett(mac, wk);
+    if (b) items.push({ st: b.pct >= 90 ? 'warn' : b.pct <= 25 ? 'ok' : 'mid', title: '주식 밸류에이션 (버핏 지표)',
+      text: `최근 10년 중 상위 ${f1(100 - b.pct)}% 수준입니다. ${b.pct >= 90 ? '주가가 비싸 나쁜 소식에 크게 떨어질 수 있습니다.' : b.pct <= 25 ? '가격 부담이 작습니다.' : ''}` });
+  }
+  return items;
+};
+window.mxMacroVerdict = (items) => {
+  const w = items.filter((i) => i.st === 'warn'), n = w.length;
+  return { n, total: items.length, names: w.map((i) => i.title), text: n >= 6 ? '위험 신호가 많습니다. 서두르지 말고 현금을 지키며 기회 신호를 기다릴 때입니다.' : n >= 3 ? '몇 가지 위험 신호가 켜져 있습니다. 새 매수는 신중하게, 관심 기업 목록은 미리 준비해 둘 때입니다.' : '큰 위험 신호는 많지 않습니다.' };
+};
+dash.draw('macro-risk', (el) => {
+  const items = window.mxMacro();
+  if (!Array.isArray(items)) { el.replaceChildren(); const li = document.createElement('li'); li.className = 'mx-msg'; li.textContent = items === 'error' ? '데이터를 불러오지 못했습니다.' : '불러오는 중…'; el.appendChild(li); return; }
+  const label = { warn: '주의', ok: '완화', mid: '보통' };
+  el.replaceChildren(...items.map((it) => {
+    const li = document.createElement('li');
+    const chip = document.createElement('span'); chip.className = `mx-chip mx-${it.st}`; chip.textContent = label[it.st];
+    const b = document.createElement('b'); b.textContent = it.title;
+    const p = document.createElement('p'); p.textContent = it.text;
+    const head = document.createElement('div'); head.append(chip, b);
+    li.append(head, p);
+    return li;
+  }));
+});
+dash.draw('macro-verdict', (el) => {
+  const items = window.mxMacro();
+  if (!Array.isArray(items)) { el.textContent = ''; return; }
+  const v = window.mxMacroVerdict(items);
+  const b = document.createElement('b'); b.textContent = `종합: ${v.total}개 중 주의 ${v.n}개.`;
+  el.replaceChildren(b, document.createTextNode(' ' + v.text));
+});
 </script>
 
 <script>
@@ -2297,6 +2472,11 @@ mx.ts('ch-liq', 'opp_weekly', (el, rows) => mx.line(el, mx.cut(rows.filter((r) =
     return `순유동성은 ${f2(+L.liq)}조 달러로 3개월 전보다 ${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}조 달러입니다(연준 총자산 ${f2(+L.walcl)}조, 역레포 ${f2(+L.rrp)}조, 재무부 계좌 ${f2(+L.tga)}조). ${d > 0.2 ? '시장에 돈이 늘고 있습니다.' : d < -0.2 ? '시장에서 돈이 빠지고 있습니다.' : '큰 변화는 없습니다.'}`;
   }, '최근 3달');
 
+  say('t-firms', ['firms'], (rows) => {
+    const r = window.mxFirms(rows), top = r.slice(0, 3), heavy = r.filter((x) => x.cxr >= 70);
+    return `인수 여력이 가장 큰 곳은 ${top.map((x) => `${x.name}(${d3.format(',.0f')(x.power * 10)}억 달러)`).join(', ')}입니다. ${heavy.length ? `${heavy.map((x) => x.name).join(', ')}은 영업현금흐름의 70% 이상을 설비투자(주로 AI 데이터센터)에 쓰고 있어, 현금이 많아도 인수에 쓸 여유는 상대적으로 작습니다.` : ''}`;
+  }, '최근 공시');
+
   // 재정적자·평균 이자율·입찰·TGA
   say('t-deficit', ['deficit'], (rows) => {
     const L = rows.at(-1), P = rows.find((r) => r.month === `${+L.month.slice(0, 4) - 1}${L.month.slice(4)}`);
@@ -2558,6 +2738,7 @@ dash.draw('debt-check', (el) => {
       `금리: 연준 ${f2(+u.fed_lower)}~${f2(+u.fed_upper)}%(${lastMove(fed)} 유지), 한국은행 ${f2(+b.base)}%(${lastMove(bok)} 유지). 미 10년물은 ${f2(+u.t10y)}%${+u.t10y >= 5 ? '로 5% 경계선 위입니다' : '입니다'}.`,
       `미국 경제: ${mon(c.month)} CPI ${f2(+c.cpi_yoy)}%로 연준 목표(2%)보다 높고, 고용은 3개월 평균 월 ${f1(+j.payems_3m)}만 명 증가, 실업률 ${f1(+j.unrate)}%입니다.`,
       `시장(최근 1달): 다우 ${sp(pc(+dj.prev.dji, +dj.last.dji))}, 나스닥 ${sp(pc(+d.prev.ixic, +d.last.ixic))}, VIX ${f1(+v.vix)}${+v.vix >= 30 ? '(공포 국면)' : +v.vix >= 20 ? '(불안)' : ''}.`,
+      (() => { const it = window.mxMacro(); if (!Array.isArray(it)) return ''; const o = window.mxMacroVerdict(it); return `거시 위험 신호: ${o.total}개 중 ${o.n}개 주의${o.n ? `(${o.names.join(', ')})` : ''}.`; })(),
       (() => { const it = window.mxOpp(); if (!Array.isArray(it)) return ''; const o = window.mxOppVerdict(it); return `기회 신호(시장 → 기회 신호 탭): ${o.total}개 중 ${o.n}개 켜짐. ${o.text}`; })(),
     ];
   });
@@ -2633,6 +2814,15 @@ dash.draw('debt-check', (el) => {
     return [
       `상태 체크 ${v.total}개 중 기회 ${v.n}개, 비쌈 ${v.w}개입니다. ${v.text}`,
       on.length ? `켜진 기회 신호: ${on.join(', ')}.` : '',
+    ];
+  });
+
+  brief('firms', ['firms', 'markets'], (fr) => {
+    const r = window.mxFirms(fr), pos = r.filter((x) => x.net > 0);
+    const it = window.mxOpp(); const disc = Array.isArray(it) ? it.find((i) => i.title === '관심 기업 할인') : null;
+    return [
+      `순현금(현금 − 부채)이 플러스인 곳은 ${r.length}곳 중 ${pos.length}곳이고, 인수 여력 1위는 ${r[0].name}(${d3.format(',.0f')(r[0].power * 10)}억 달러)입니다.`,
+      disc ? disc.text : '',
     ];
   });
 
