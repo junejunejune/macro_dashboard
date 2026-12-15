@@ -20,7 +20,7 @@ try { const t = localStorage.getItem('mx-theme'); if (t === 'light' || t === 'da
 // data/*.csv 를 읽고, 아래 페이지 스크립트가 쓰는 dash.calc / dash.data / dash.draw 를 제공합니다.
 // 새 CSV를 추가하면 FILES에 이름을 넣으세요.
 window.dash = (() => {
-  const FILES = ['krw_value', 'money_supply', 'kr_rates', 'us_rates', 'us_macro', 'us_claims', 'markets', 'schd', 'schd_div', 'china_gold', 'wgc_cb', 'termprem', 'risk', 'events', 'fiscal', 'demog', 'auctions', 'tga', 'deficit', 'avgrate', 'us_debt', 'treasury_composition', 'treasury_issuance'];
+  const FILES = ['krw_value', 'money_supply', 'kr_rates', 'us_rates', 'us_macro', 'us_claims', 'markets', 'schd', 'schd_div', 'china_gold', 'wgc_cb', 'termprem', 'risk', 'events', 'fiscal', 'demog', 'auctions', 'tga', 'deficit', 'avgrate', 'us_debt', 'treasury_composition', 'treasury_issuance', 'opp_weekly', 'opp_macro'];
   const raw = {}, calcs = {}, cache = {}, draws = [];
   let status = 'loading';
   const runOne = (name, fn) => document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => {
@@ -280,6 +280,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <button class="mx-tab" role="tab" data-tab="us-macro" data-group="us" aria-selected="false" hidden>물가·고용</button>
       <button class="mx-tab" role="tab" data-tab="markets" data-group="mkt" aria-selected="false" hidden>증시·금</button>
       <button class="mx-tab" role="tab" data-tab="risk" data-group="mkt" aria-selected="false" hidden>유가·달러·위험</button>
+      <button class="mx-tab" role="tab" data-tab="opp" data-group="mkt" aria-selected="false" hidden>기회 신호</button>
       <button class="mx-tab" role="tab" data-tab="us-debt" data-group="long" aria-selected="false" hidden>부채·국채</button>
       <button class="mx-tab" role="tab" data-tab="demog" data-group="long" aria-selected="false" hidden>인구</button>
     </div>
@@ -607,6 +608,62 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
     </div>
   </section>
 
+  <!-- 기회 신호 -->
+  <section class="mx-sec" id="opp" data-sec="opp" hidden>
+    <h2>기회 신호</h2>
+    <ul class="mx-brief" data-draw="b-opp" aria-label="기회 신호 최근 동향 요약"></ul>
+    <div class="mx-card mx-guide" id="opp-guide">
+      <h3>이 탭 쉽게 읽기</h3>
+      <p class="mx-lead">한 줄 요약: 좋은 기업을 <b>싸게 살 수 있는 때</b>가 왔는지 보는 탭입니다. 버핏식 투자는 자주 사지 않고, 시장 전체가 겁먹어 <b>좋은 기업까지 같이 싸질 때</b>를 기다립니다.</p>
+      <div class="mx-flow" aria-label="기회가 만들어지는 경로">
+        <span>경기 둔화·충격</span><i>→</i><span>신용 불안·공포<br><small>하이일드 스프레드↑, VIX↑, 금융환경 긴축</small></span><i>→</i><span>좋은 기업도 함께 하락<br><small>고점 대비 −20~−30%</small></span><i>→</i><span>현금 많고 해자 있는 기업을<br>나눠서 매수</span>
+      </div>
+      <h4>지금 상태 체크</h4>
+      <p class="mx-sub">데이터로 자동 판단합니다. <span class="mx-chip mx-ok">기회</span>는 싸게 살 수 있는 쪽, <span class="mx-chip mx-warn">비쌈</span>은 시장이 낙관적이라 서두를 필요가 없는 쪽입니다.</p>
+      <p class="mx-verdict" data-draw="opp-verdict"></p>
+      <ul class="mx-check" data-draw="opp-check"></ul>
+      <details class="mx-how" open>
+        <summary>무엇을 유의해서 볼까</summary>
+        <ul>
+          <li><b>신호는 여러 개가 함께 켜질 때</b> 의미가 큽니다. 하나만 켜진 건 흔한 일입니다. 2020년 3월, 2022년 10월처럼 큰 기회는 신용 스프레드·VIX·고점 대비 하락이 동시에 극단으로 갔습니다.</li>
+          <li><b>바닥을 맞히려 하지 마세요.</b> 신호가 켜지면 몇 번에 나눠 사는 편이 현실적입니다. 공포가 가장 클 때가 보통 바닥 근처지만, 그 순간은 지나고 나서야 압니다.</li>
+          <li><b>시장 신호 + 기업 신호</b>: 이 탭은 시장 전체의 온도입니다. 실제 매수는 관심 기업이 자기 과거 대비 싸졌는지(이익·현금흐름 대비 주가)까지 확인하고 합니다.</li>
+          <li><b>버핏 지표</b>는 기업 이익 비중이 커진 구조 변화 때문에 장기적으로 계속 높아져 왔습니다. 그래서 30년 전과 비교하지 않고 <b>최근 10년 안에서 어디쯤인지</b>로 판단합니다.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="mx-grid">
+      <div class="mx-card" id="card-dd"><h3>고점 대비 하락률 (%)</h3><p>나스닥과 M7 동일가중 지수가 그때까지의 최고점보다 얼마나 내려와 있는지. 점선은 −20%(약세장 기준).</p><div class="mx-chart" data-draw="ch-dd" data-source="opp_dd"></div>
+        <p class="mx-trend" data-draw="t-dd"></p>
+        <details class="mx-how" open><summary>이 차트 읽는 법</summary><ul><li>0%면 지금이 최고점, −20%면 최고점보다 20% 싼 상태입니다. 2019년 이후 데이터 기준입니다.</li><li>보통 −10%는 조정, −20% 이하는 약세장으로 부릅니다. 좋은 기업을 싸게 살 기회는 대개 약세장에서 옵니다.</li><li>M7은 AI 시대의 대표 기업들이라, 이 선이 깊게 내려가면 "좋은 기업이 같이 싸진" 상황인지 아래 표에서 종목별로 확인하세요.</li></ul></details>
+      </div>
+      <div class="mx-card" id="card-m7dd"><h3>M7 종목별 위치</h3><p>각 종목이 최근 52주 최고가·최저가 사이 어디에 있는지.</p>
+        <div class="mx-tablewrap"><table class="mx-table" aria-label="M7 종목별 52주 고점 대비"><thead><tr><th>종목</th><th>현재가</th><th>52주 고점 대비</th><th>52주 저점 대비</th><th>1년 수익률</th></tr></thead><tbody data-draw="tb-m7dd" data-source="markets"></tbody></table></div>
+        <details class="mx-how" open><summary>이 표 읽는 법</summary><ul><li>고점 대비 −25%보다 많이 빠진 종목은 주황색으로 표시합니다. 해자가 그대로인데 시장 분위기 때문에 빠졌다면 관심 있게 볼 후보입니다.</li><li>주가만 보지 말고, 빠진 이유가 일시적인지(시장 공포, 일회성 비용) 구조적인지(경쟁자 등장, 가격 인하 경쟁)를 따로 확인해야 합니다.</li></ul></details>
+      </div>
+      <div class="mx-card" id="card-buffett"><h3>버핏 지표 (주식 시가총액 ÷ GDP, %)</h3><p>미국 비금융 기업 주식 시가총액을 명목 GDP로 나눈 값. 분기 자료라 2~3개월 늦게 나옵니다.</p><div class="mx-chart" data-draw="ch-buffett" data-source="opp_macro"></div>
+        <p class="mx-trend" data-draw="t-buffett"></p>
+        <details class="mx-how" open><summary>이 차트 읽는 법</summary><ul><li>워런 버핏이 "시장 전체 밸류에이션을 보는 가장 좋은 단일 지표"라고 말한 비율입니다. 경제 규모에 비해 주식이 얼마나 비싼지 봅니다.</li><li>장기적으로 올라가는 추세가 있어서, 절대 수준보다 최근 10년 중 몇 % 위치인지가 더 쓸모 있습니다. 동향 문장의 "지금 추정치"는 마지막 분기 값에 그 뒤 S&amp;P 500 변화율을 곱한 값입니다.</li><li>2009년 초(약 70%), 2020년 3월, 2022년 가을처럼 크게 내려간 때가 장기 투자자에게 좋은 매수 시점이었습니다.</li></ul></details>
+      </div>
+      <div class="mx-card" id="card-nfci"><h3>금융환경지수 (NFCI)</h3><p>시카고 연은이 105개 금융 지표로 만든 지수. 0 = 평균, 플러스면 평소보다 돈 빌리기 어렵고 시장이 불안. 2007년부터.</p><div class="mx-chart" data-draw="ch-nfci" data-source="opp_weekly"></div>
+        <p class="mx-trend" data-draw="t-nfci"></p>
+        <details class="mx-how" open><summary>이 차트 읽는 법</summary><ul><li>마이너스면 금융 여건이 느슨(돈이 잘 돎), 플러스면 긴축(돈줄이 마름)입니다. 2008년 금융위기 때 +2.5를 넘었고, 2020년 3월에는 잠깐 0을 넘었습니다.</li><li>0을 넘어서는 순간은 드물고, 그때는 대개 주가가 이미 크게 빠진 뒤입니다. 하이일드 스프레드·VIX(유가·달러·위험 탭)와 함께 보면 공포의 크기를 가늠할 수 있습니다.</li></ul></details>
+      </div>
+      <div class="mx-card" id="card-t10y3m"><h3>10년 − 3개월 국채 금리차 (%p)</h3><p>뉴욕 연은 경기침체 확률 모형이 쓰는 금리차. 음수(역전)면 침체 경고. 2007년부터.</p><div class="mx-chart" data-draw="ch-t10y3m" data-source="opp_weekly"></div>
+        <p class="mx-trend" data-draw="t-t10y3m"></p>
+        <details class="mx-how" open><summary>이 차트 읽는 법</summary><ul><li>장기 금리가 단기 금리보다 낮아지는 "역전"은 시장이 앞으로 금리 인하(=경기 둔화)를 예상한다는 뜻입니다. 1970년 이후 미국 침체 대부분 앞에서 나타났습니다.</li><li>역전 자체는 기회가 아니라 <b>경고</b>입니다. 역전이 풀리며 다시 플러스로 돌아설 즈음 실제 침체와 주가 하락이 오는 경우가 많았습니다(2008, 2020). 2022~2024년 역전 뒤에는 침체 없이 지나갔습니다.</li></ul></details>
+      </div>
+      <div class="mx-card" id="card-sahm"><h3>삼(Sahm) 침체 지표 (%p)</h3><p>실업률 3개월 평균이 지난 12개월 최저보다 얼마나 올랐는지. 0.5 이상이면 침체 시작 신호. 1990년부터.</p><div class="mx-chart" data-draw="ch-sahm" data-source="opp_macro"></div>
+        <p class="mx-trend" data-draw="t-sahm"></p>
+        <details class="mx-how" open><summary>이 차트 읽는 법</summary><ul><li>경제학자 클로디아 삼이 만든 규칙입니다. 0.5%p를 넘으면 경기침체가 이미 시작됐을 가능성이 높습니다(1970년 이후 침체마다 맞았고, 2024년에 처음으로 침체 없이 넘었습니다).</li><li>주가 바닥은 보통 침체가 <b>한창일 때</b> 옵니다. 그래서 이 지표가 0.5를 넘으면 "공포가 본격화할 수 있으니 현금을 준비할 때"로 읽습니다.</li></ul></details>
+      </div>
+      <div class="mx-card" id="card-liq"><h3>연준 순유동성 (조 달러)</h3><p>연준 총자산 − 역레포 − 재무부 계좌(TGA). 시장에 실제로 풀려 있는 돈의 근사치. 2007년부터.</p><div class="mx-chart" data-draw="ch-liq" data-source="opp_weekly"></div>
+        <p class="mx-trend" data-draw="t-liq"></p>
+        <details class="mx-how" open><summary>이 차트 읽는 법</summary><ul><li>연준이 자산을 늘리면(양적완화) 돈이 풀리고, 역레포나 재무부 계좌에 돈이 쌓이면 그만큼 시장에서 빠집니다.</li><li>2020~2021년처럼 순유동성이 빠르게 늘면 주가가 함께 오르는 경향이 있었고, 2022년처럼 줄면 주가에 부담이었습니다. 기회 판단의 보조 지표로 봅니다.</li></ul></details>
+      </div>
+    </div>
+  </section>
+
   <!-- 미국 부채·국채 -->
   <section class="mx-sec" id="us-debt" data-sec="us-debt" hidden>
     <h2>미국 부채·국채</h2>
@@ -728,7 +785,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
   <details class="mx-note" id="notes">
     <summary>데이터 출처와 갱신 방법</summary>
-    <p>미국 금리·환율·M2: FRED(세인트루이스 연준). 한국 금리·M2: 한국은행 ECOS. 연방부채·국채 구성·입찰: 미 재무부 Fiscal Data. 금 가격: COMEX 금 선물(Yahoo Finance).</p>
+    <p>미국 금리·환율·M2: FRED(세인트루이스 연준). 한국 금리·M2: 한국은행 ECOS. 연방부채·국채 구성·입찰: 미 재무부 Fiscal Data. 금 가격: COMEX 금 선물(Yahoo Finance). 기회 신호: FRED(금융환경지수 NFCI, 10년−3개월 금리차 T10Y3M, 삼 지표 SAHMREALTIME, 비금융 기업 주식 시가총액 NCBEILQ027S ÷ GDP, 연준 총자산 WALCL·역레포 RRPONTSYD·재무부 계좌 WTREGEN, S&amp;P 500).</p>
     <p>GitHub Actions가 매일 아침 7시(한국 시간)에 새 데이터를 받아 이 페이지를 갱신합니다. 지표마다 발표 주기가 달라(일별·월별) 최신 날짜가 서로 다릅니다.</p>
   </details>
 </div>
@@ -1735,7 +1792,7 @@ dash.draw('f-t10y', (el) => {
 
 // ---------- 탭과 기간 ----------
 (() => {
-  const ids = ['summary', 'krw', 'kr-rates', 'us-rates', 'us-macro', 'markets', 'risk', 'us-debt', 'demog'];
+  const ids = ['summary', 'krw', 'kr-rates', 'us-rates', 'us-macro', 'markets', 'risk', 'opp', 'us-debt', 'demog'];
   const groupOf = (id) => document.querySelector(`.mx-tab[data-tab="${id}"]`)?.dataset.group;
   const lastIn = {}; // 묶음마다 마지막으로 본 탭
   const open = (id) => {
@@ -1756,7 +1813,7 @@ dash.draw('f-t10y', (el) => {
     mx.range = +b.dataset.range;
     mx.view = {};
     document.querySelectorAll('.mx-rng').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    ['ch-usdkrw', 'ch-krwidx', 'ch-goldkrw', 'ch-m2', 'ch-krgov', 'ch-krbank', 'ch-fed', 'ch-uslong', 'ch-spread', 'ch-debt', 'ch-comp', 'ch-iss', 'ch-issshare', 'ch-infl', 'ch-jobs', 'ch-unrate', 'ch-claims', 'ch-dji', 'ch-ixic', 'ch-idx', 'ch-m7', 'ch-gold', 'ch-oil', 'ch-dxy', 'ch-real', 'ch-hy', 'ch-vix', 'ch-med', 'ch-spend', 'ch-tfr', 'ch-old', 'ch-agekr', 'ch-ageus', 'ch-deficit', 'ch-avgrate', 'ch-auction', 'ch-tga', 'ch-fixvar', 'ch-fixgap', 'ch-schd', 'ch-schddiv', 'ch-fixrel', 'ch-goldreal', 'ch-cbworld', 'ch-cbchina', 'ch-tp'].forEach((n) => dash.draw(n));
+    ['ch-usdkrw', 'ch-krwidx', 'ch-goldkrw', 'ch-m2', 'ch-krgov', 'ch-krbank', 'ch-fed', 'ch-uslong', 'ch-spread', 'ch-debt', 'ch-comp', 'ch-iss', 'ch-issshare', 'ch-infl', 'ch-jobs', 'ch-unrate', 'ch-claims', 'ch-dji', 'ch-ixic', 'ch-idx', 'ch-m7', 'ch-gold', 'ch-oil', 'ch-dxy', 'ch-real', 'ch-hy', 'ch-vix', 'ch-med', 'ch-spend', 'ch-tfr', 'ch-old', 'ch-agekr', 'ch-ageus', 'ch-deficit', 'ch-avgrate', 'ch-auction', 'ch-tga', 'ch-fixvar', 'ch-fixgap', 'ch-schd', 'ch-schddiv', 'ch-fixrel', 'ch-goldreal', 'ch-cbworld', 'ch-cbchina', 'ch-tp', 'ch-dd', 'ch-buffett', 'ch-nfci', 'ch-t10y3m', 'ch-sahm', 'ch-liq'].forEach((n) => dash.draw(n));
   }));
   const h = (location.hash || '').slice(1);
   open(h || 'summary'); // 주소의 #탭이 있으면 그 탭, 없으면 요약
@@ -1765,6 +1822,155 @@ dash.draw('f-t10y', (el) => {
   window.addEventListener('beforeprint', () => { if (was === null) { was = [...document.querySelectorAll('.mx-sec')].map((s) => s.hidden); document.querySelectorAll('.mx-sec').forEach((s) => { s.hidden = false; }); } });
   window.addEventListener('afterprint', () => { if (was) { document.querySelectorAll('.mx-sec').forEach((s, i) => { s.hidden = was[i]; }); was = null; } });
 })();
+</script>
+
+<script>
+// ---------- 기회 신호 ----------
+dash.calc('opp_dd', {
+  inputs: ['markets', 'm7'],
+  title: '고점 대비 하락률',
+  description: '나스닥과 M7 동일가중 지수의 그때까지 최고점 대비 하락률(%)',
+  fn: (mk, m7) => {
+    let hi = -Infinity, hm = -Infinity;
+    const byM7 = new Map(m7.map((r) => [r.date, +r.m7]));
+    return mk.filter((r) => r.ixic !== '' && r.ixic !== null).map((r) => {
+      const v = +r.ixic; hi = Math.max(hi, v);
+      const m = byM7.get(r.date); if (m !== undefined) hm = Math.max(hm, m);
+      return { date: r.date, ixic: +((v / hi - 1) * 100).toFixed(2), m7: m === undefined ? null : +((m / hm - 1) * 100).toFixed(2) };
+    });
+  },
+});
+
+// 버핏 지표: 분기 값 + 그 뒤 S&P 500 변화로 지금 추정. 최근 10년 안에서의 백분위
+window.mxBuffett = (mac, wk) => {
+  const q = mac.filter((r) => r.buffett !== '' && r.buffett !== null);
+  if (!q.length) return null;
+  const L = q.at(-1);
+  const qEnd = (() => { const t = new Date(L.month + '-01'); t.setUTCMonth(t.getUTCMonth() + 3); t.setUTCDate(0); return t.toISOString().slice(0, 10); })();
+  const sp = wk.filter((r) => r.sp500 !== '' && r.sp500 !== null);
+  let base = null; for (const r of sp) if (r.date <= qEnd) base = r;
+  const now = sp.at(-1);
+  const est = base && now && now.date > qEnd ? +L.buffett * +now.sp500 / +base.sp500 : +L.buffett;
+  const from = `${+L.month.slice(0, 4) - 10}${L.month.slice(4)}`;
+  const w = q.filter((r) => r.month > from).map((r) => +r.buffett);
+  const pct = (w.filter((v) => v <= est).length / w.length) * 100;
+  return { q: L, last: +L.buffett, est, estDate: now && now.date > qEnd ? now.date : null, pct, med: d3.median(w), min: d3.min(w), max: d3.max(w) };
+};
+
+// 상태 체크 항목: [{st: 'ok'(기회)|'warn'(비쌈)|'mid', title, text}]
+window.mxOpp = () => {
+  const need = ['opp_dd', 'opp_weekly', 'opp_macro', 'risk', 'markets'].map((i) => dash.data(i));
+  if (need.some((d) => d.status !== 'ok' || !Array.isArray(d.data) || !d.data.length)) return need.some((d) => d.status === 'error') ? 'error' : null;
+  const [dd, wk, mac, rk, mk] = need.map((d) => d.data);
+  const ok = (v) => v !== null && v !== undefined && v !== '';
+  const f1 = d3.format('.1f'), f2 = d3.format('.2f');
+  const lastOf = (rows, k) => rows.filter((r) => ok(r[k])).at(-1);
+  const items = [];
+  // 1. 고점 대비 하락
+  {
+    const L = lastOf(dd, 'ixic'), m = lastOf(dd, 'm7');
+    const v = +L.ixic, w = m ? +m.m7 : v, worst = Math.min(v, w);
+    const zone = (x) => (x <= -30 ? '깊은 약세장' : x <= -20 ? '약세장' : x <= -10 ? '조정' : '고점 근처');
+    items.push({ st: worst <= -20 ? 'ok' : 'mid', title: '고점 대비 하락',
+      text: `나스닥은 최고점보다 ${f1(Math.abs(v))}%(${zone(v)}), M7 지수는 ${f1(Math.abs(w))}%(${zone(w)}) 아래에 있습니다. ${v <= -20 ? '시장 전체가 약세장이라 좋은 기업도 함께 할인되는 구간입니다.' : w <= -20 ? '시장 전체보다 AI 대표 기업들이 더 많이 빠졌습니다. 종목별로 빠진 이유를 확인할 때입니다.' : v <= -10 ? '조정 구간이지만 아직 큰 할인은 아닙니다.' : ''}` });
+  }
+  // 2. M7 종목별: 52주 고점 대비 −25% 이상 하락한 종목 수
+  {
+    const L = mk.at(-1), t = new Date(L.date); t.setUTCFullYear(t.getUTCFullYear() - 1); const iso = t.toISOString().slice(0, 10);
+    const yr = mk.filter((r) => r.date > iso);
+    const res = M7.map(([k, n]) => { const hi = d3.max(yr, (r) => (ok(r[k]) ? +r[k] : null)); return [n, (+lastOf(mk, k)[k] / hi - 1) * 100]; });
+    const deep = res.filter(([, p]) => p <= -25);
+    items.push({ st: deep.length >= 3 ? 'ok' : 'mid', title: 'M7 종목별 할인',
+      text: `M7 중 52주 고점보다 25% 넘게 빠진 종목은 ${deep.length ? deep.map(([n, p]) => `${n}(${f1(p)}%)`).join(', ') : '없습니다'}${deep.length ? '입니다' : ''}. ${deep.length >= 3 ? '대표 기업 여러 곳이 함께 싸졌습니다.' : deep.length ? '개별 종목 이슈일 수 있으니 빠진 이유를 확인하세요.' : ''}` });
+  }
+  // 3. 버핏 지표
+  {
+    const b = window.mxBuffett(mac, wk);
+    if (b) items.push({ st: b.pct <= 25 ? 'ok' : b.pct >= 90 ? 'warn' : 'mid', title: '버핏 지표 (시가총액 ÷ GDP)',
+      text: `${b.estDate ? `지금 추정 ${f1(b.est)}%(마지막 공식 값 ${f1(b.last)}%)` : `${f1(b.last)}%`}로, 최근 10년 범위(${f1(b.min)}~${f1(b.max)}%) 중 하위 ${f1(b.pct)}% 위치입니다. ${b.pct >= 90 ? '10년 중 가장 비싼 편입니다. 서두를 이유가 없습니다.' : b.pct <= 25 ? '10년 중 싼 편입니다.' : '중간 수준입니다.'}` });
+  }
+  // 4. 하이일드 스프레드
+  {
+    const L = lastOf(rk, 'hy');
+    if (L) { const v = +L.hy; items.push({ st: v >= 5 ? 'ok' : v < 3.5 ? 'warn' : 'mid', title: '하이일드 신용 스프레드',
+      text: `${f2(v)}%p입니다. ${v >= 8 ? '위기 수준의 신용 불안입니다. 역사적 바닥 근처에서 나타난 수준입니다.' : v >= 5 ? '신용 불안이 커져 위험 자산이 할인되고 있습니다.' : v < 3.5 ? '시장이 부도 위험을 매우 낮게 보는 낙관 상태입니다.' : '보통 수준입니다.'}` }); }
+  }
+  // 5. VIX
+  {
+    const L = lastOf(rk, 'vix');
+    if (L) { const v = +L.vix; items.push({ st: v >= 30 ? 'ok' : v < 15 ? 'warn' : 'mid', title: 'VIX 공포 지수',
+      text: `${f1(v)}입니다. ${v >= 40 ? '극단적 공포입니다. 2008년, 2020년 바닥 근처의 수준입니다.' : v >= 30 ? '공포 국면입니다.' : v < 15 ? '시장이 안심하고 있습니다. 공포가 없을 때는 할인도 없습니다.' : '보통 수준입니다.'}` }); }
+  }
+  // 6. 금융환경(NFCI)
+  {
+    const L = lastOf(wk, 'nfci'), v = +L.nfci;
+    items.push({ st: v > 0 ? 'ok' : v < -0.5 ? 'warn' : 'mid', title: '금융환경지수 (NFCI)',
+      text: `${f2(v)}입니다. ${v > 0 ? '평균보다 금융 여건이 빡빡해 돈줄이 마르는 상태입니다. 자산 가격이 눌리는 시기입니다.' : v < -0.5 ? '돈이 아주 잘 도는 느슨한 상태입니다.' : '평균보다 느슨한 편입니다.'}` });
+  }
+  // 7. 침체 신호: 삼 지표 + 10년−3개월
+  {
+    const s = lastOf(mac, 'sahm'), t = lastOf(wk, 't10y3m'), sv = +s.sahm, tv = +t.t10y3m;
+    items.push({ st: sv >= 0.5 ? 'ok' : 'mid', title: '경기침체 신호',
+      text: `삼 지표 ${f2(sv)}%p(0.5 이상이면 침체), 10년−3개월 금리차 ${f2(tv)}%p${tv < 0 ? '(역전)' : ''}입니다. ${sv >= 0.5 ? '침체가 시작됐을 가능성이 높습니다. 주가 바닥은 보통 침체 한가운데서 옵니다.' : tv < 0 ? '금리차 역전은 침체 경고입니다. 아직 기회라기보다 현금을 준비할 때입니다.' : '뚜렷한 침체 신호는 없습니다.'}` });
+  }
+  return items;
+};
+
+dash.draw('opp-check', (el) => {
+  const items = window.mxOpp();
+  if (!Array.isArray(items)) { el.replaceChildren(); const li = document.createElement('li'); li.className = 'mx-msg'; li.textContent = items === 'error' ? '데이터를 불러오지 못했습니다.' : '불러오는 중…'; el.appendChild(li); return; }
+  const label = { ok: '기회', warn: '비쌈', mid: '보통' };
+  el.replaceChildren(...items.map((it) => {
+    const li = document.createElement('li');
+    const chip = document.createElement('span'); chip.className = `mx-chip mx-${it.st}`; chip.textContent = label[it.st];
+    const b = document.createElement('b'); b.textContent = it.title;
+    const p = document.createElement('p'); p.textContent = it.text;
+    const head = document.createElement('div'); head.append(chip, b);
+    li.append(head, p);
+    return li;
+  }));
+});
+window.mxOppVerdict = (items) => {
+  const n = items.filter((i) => i.st === 'ok').length, w = items.filter((i) => i.st === 'warn').length;
+  const text = n >= 4 ? '기회 구간입니다. 관심 기업이 자기 과거 대비 싸졌는지 확인하고 나눠서 매수를 검토할 때입니다.'
+    : n >= 2 ? '일부 신호가 켜졌습니다. 관심 기업 목록과 가격을 점검해 둘 때입니다.'
+    : w >= 3 ? '시장이 낙관적이고 비싼 편입니다. 현금을 쥐고 기다릴 때입니다.'
+    : '뚜렷한 기회 신호는 없습니다. 기다릴 때입니다.';
+  return { n, w, total: items.length, text };
+};
+dash.draw('opp-verdict', (el) => {
+  const items = window.mxOpp();
+  if (!Array.isArray(items)) { el.textContent = ''; return; }
+  const v = window.mxOppVerdict(items);
+  el.replaceChildren();
+  const b = document.createElement('b'); b.textContent = `종합: ${v.total}개 중 기회 ${v.n}개, 비쌈 ${v.w}개.`;
+  el.append(b, document.createTextNode(' ' + v.text));
+});
+
+dash.draw('tb-m7dd', (tb) => {
+  const d = dash.data('markets');
+  if (d.status !== 'ok') { tb.replaceChildren(); return; }
+  const mk = d.data, L = mk.at(-1), t = new Date(L.date); t.setUTCFullYear(t.getUTCFullYear() - 1); const iso = t.toISOString().slice(0, 10);
+  const yr = mk.filter((r) => r.date > iso), ok = (v) => v !== null && v !== undefined && v !== '';
+  let p0 = mk[0]; for (const r of mk) if (r.date <= iso) p0 = r;
+  const pf = (v) => `${v >= 0 ? '+' : '−'}${d3.format('.1f')(Math.abs(v))}%`;
+  const rows = M7.map(([k, n]) => {
+    const v = +mk.filter((r) => ok(r[k])).at(-1)[k], hi = d3.max(yr, (r) => (ok(r[k]) ? +r[k] : null)), lo = d3.min(yr, (r) => (ok(r[k]) ? +r[k] : null));
+    return { n, v, dh: (v / hi - 1) * 100, dl: (v / lo - 1) * 100, y1: ok(p0[k]) ? (v / +p0[k] - 1) * 100 : null };
+  }).sort((a, b) => a.dh - b.dh);
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr');
+    [r.n, '$' + d3.format(',.2f')(r.v), pf(r.dh), pf(r.dl), r.y1 === null ? '—' : pf(r.y1)].forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i === 2 && r.dh <= -25) td.className = 'mx-bad'; tr.appendChild(td); });
+    return tr;
+  }));
+});
+
+mx.ts('ch-dd', 'opp_dd', (el, rows) => mx.line(el, mx.cut(rows, 'date', 99), [{ key: 'ixic', label: '나스닥', width: 2.2 }, { key: 'm7', label: 'M7 지수', color: 'var(--s5)' }], { xKey: 'date', fmt: d3.format('.1f'), unit: '%', refY: -20, area: true, label: '나스닥과 M7 지수의 고점 대비 하락률' }));
+mx.ts('ch-buffett', 'opp_macro', (el, rows) => mx.line(el, mx.cut(rows.filter((r) => r.buffett !== '' && r.buffett !== null), 'month', 99), [{ key: 'buffett', label: '버핏 지표', width: 2.2, color: 'var(--s2)' }], { xKey: 'month', quarterly: true, fmt: d3.format('.0f'), unit: '%', area: true, label: '미국 비금융 기업 주식 시가총액 ÷ GDP, 분기' }));
+mx.ts('ch-nfci', 'opp_weekly', (el, rows) => mx.line(el, mx.cut(rows, 'date', 99), [{ key: 'nfci', label: 'NFCI', width: 2, color: 'var(--s4)' }], { xKey: 'date', fmt: d3.format('.2f'), alert: { y: 0, label: '0 위 = 긴축·스트레스' }, label: '시카고 연은 금융환경지수 주간' }));
+mx.ts('ch-t10y3m', 'opp_weekly', (el, rows) => mx.line(el, mx.cut(rows, 'date', 99), [{ key: 't10y3m', label: '10년−3개월', width: 2, color: 'var(--s6)' }], { xKey: 'date', fmt: d3.format('+.2f'), unit: '%p', refY: 0, area: true, label: '미국 10년 − 3개월 국채 금리차 주간' }));
+mx.ts('ch-sahm', 'opp_macro', (el, rows) => mx.line(el, mx.cut(rows.filter((r) => r.sahm !== '' && r.sahm !== null), 'month', 99), [{ key: 'sahm', label: '삼 지표', width: 2, color: 'var(--s5)' }], { xKey: 'month', fmt: d3.format('.2f'), unit: '%p', alert: { y: 0.5, label: '0.5 침체 기준선' }, label: '삼 침체 지표 월별' }));
+mx.ts('ch-liq', 'opp_weekly', (el, rows) => mx.line(el, mx.cut(rows.filter((r) => r.liq !== '' && r.liq !== null), 'date', 99), [{ key: 'liq', label: '순유동성', width: 2.4, color: 'var(--s3)' }, { key: 'walcl', label: '연준 총자산', dash: '4 3' }], { xKey: 'date', fmt: d3.format('.2f'), unit: '조$', label: '연준 순유동성과 총자산 주간' }));
 </script>
 
 <script>
@@ -2058,6 +2264,39 @@ dash.draw('f-t10y', (el) => {
       ${c.b >= 30 ? '공포 국면입니다. 주가 변동이 매우 큰 시기입니다.' : c.b >= 20 ? '평소보다 불안한 상태입니다.' : c.b <= 15 ? '시장이 안심하고 있는 상태입니다.' : '보통 수준입니다.'}`;
   });
 
+  // 기회 신호
+  say('t-dd', ['opp_dd'], (rows) => {
+    const L = rows.at(-1), lo = d3.min(rows, (r) => +r.ixic), loR = rows.find((r) => +r.ixic === lo);
+    const a = ago(rows, 'date', 'ixic'), d = +a.last.ixic - +a.prev.ixic;
+    return `나스닥은 최고점 대비 ${f1(Math.abs(+L.ixic))}% 아래, M7 지수는 ${ok(L.m7) ? f1(Math.abs(+L.m7)) + '%' : '—'} 아래입니다(한 달 전 나스닥 ${f1(Math.abs(+a.prev.ixic))}%${d < -1 ? ', 낙폭이 커졌습니다' : d > 1 ? ', 낙폭이 줄었습니다' : ''}). 2019년 이후 가장 깊었던 때는 ${loR.date.slice(0, 7).replace('-', '년 ')}월 −${f1(Math.abs(lo))}%였습니다.`;
+  });
+  say('t-buffett', ['opp_macro', 'opp_weekly'], (mac, wk) => {
+    const b = window.mxBuffett(mac, wk); if (!b) return null;
+    const q = `${b.q.month.slice(0, 4)}년 ${Math.floor((+b.q.month.slice(5, 7) - 1) / 3) + 1}분기`;
+    return `마지막 공식 값은 ${q} ${f1(b.last)}%입니다. ${b.estDate ? `그 뒤 S&P 500 움직임을 반영한 ${day(b.estDate)} 추정치는 ${f1(b.est)}%입니다. ` : ''}최근 10년 중앙값 ${f1(b.med)}%, 범위 ${f1(b.min)}~${f1(b.max)}%에서 하위 ${f1(b.pct)}% 위치로 ${b.pct >= 90 ? '10년 중 가장 비싼 편입니다' : b.pct <= 25 ? '10년 중 싼 편입니다' : '중간 수준입니다'}.`;
+  }, '최근 발표');
+  say('t-nfci', ['opp_weekly'], (rows) => {
+    const a = ago(rows, 'date', 'nfci'), v = +a.last.nfci, d = v - +a.prev.nfci;
+    return `${day(a.last.date)} 주 ${f2(v)}로 한 달 전(${f2(+a.prev.nfci)})보다 ${d >= 0 ? '조금 빡빡해졌습니다' : '조금 느슨해졌습니다'}. ${v > 0 ? '평균보다 긴축된 상태로, 시장 스트레스가 큽니다.' : v < -0.5 ? '금융 여건이 매우 느슨합니다.' : '평균보다 느슨한 편입니다.'}`;
+  });
+  say('t-t10y3m', ['opp_weekly'], (rows) => {
+    const a = ago(rows, 'date', 't10y3m'), v = +a.last.t10y3m;
+    const inv = rows.filter((r) => ok(r.t10y3m) && +r.t10y3m < 0), lastInv = inv.at(-1);
+    return `${f2(v)}%p로 한 달 전보다 ${sg(v - +a.prev.t10y3m)}입니다. ${v < 0 ? '역전 상태로, 시장이 경기 둔화와 금리 인하를 예상하고 있습니다.' : lastInv ? `마지막으로 역전됐던 주는 ${lastInv.date.slice(0, 4)}년 ${+lastInv.date.slice(5, 7)}월입니다.` : ''}`;
+  });
+  say('t-sahm', ['opp_macro'], (rows) => {
+    const t = two(rows, 'sahm'); if (!t) return null;
+    const v = +t[1].sahm;
+    return `${mon(t[1].month)} ${f2(v)}%p로 전달(${f2(+t[0].sahm)}%p)보다 ${sg(v - +t[0].sahm)}입니다. ${v >= 0.5 ? '침체 기준선(0.5)을 넘었습니다.' : v >= 0.3 ? '기준선에 가까워지고 있어 고용 지표를 주의 깊게 볼 때입니다.' : '침체 기준선과 거리가 있습니다.'}`;
+  }, '최근 발표');
+  say('t-liq', ['opp_weekly'], (rows) => {
+    const r = rows.filter((x) => ok(x.liq)), L = r.at(-1);
+    const t = new Date(L.date); t.setUTCMonth(t.getUTCMonth() - 3); const iso = t.toISOString().slice(0, 10);
+    let P = r[0]; for (const x of r) if (x.date <= iso) P = x;
+    const d = +L.liq - +P.liq;
+    return `순유동성은 ${f2(+L.liq)}조 달러로 3개월 전보다 ${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}조 달러입니다(연준 총자산 ${f2(+L.walcl)}조, 역레포 ${f2(+L.rrp)}조, 재무부 계좌 ${f2(+L.tga)}조). ${d > 0.2 ? '시장에 돈이 늘고 있습니다.' : d < -0.2 ? '시장에서 돈이 빠지고 있습니다.' : '큰 변화는 없습니다.'}`;
+  }, '최근 3달');
+
   // 재정적자·평균 이자율·입찰·TGA
   say('t-deficit', ['deficit'], (rows) => {
     const L = rows.at(-1), P = rows.find((r) => r.month === `${+L.month.slice(0, 4) - 1}${L.month.slice(4)}`);
@@ -2319,6 +2558,7 @@ dash.draw('debt-check', (el) => {
       `금리: 연준 ${f2(+u.fed_lower)}~${f2(+u.fed_upper)}%(${lastMove(fed)} 유지), 한국은행 ${f2(+b.base)}%(${lastMove(bok)} 유지). 미 10년물은 ${f2(+u.t10y)}%${+u.t10y >= 5 ? '로 5% 경계선 위입니다' : '입니다'}.`,
       `미국 경제: ${mon(c.month)} CPI ${f2(+c.cpi_yoy)}%로 연준 목표(2%)보다 높고, 고용은 3개월 평균 월 ${f1(+j.payems_3m)}만 명 증가, 실업률 ${f1(+j.unrate)}%입니다.`,
       `시장(최근 1달): 다우 ${sp(pc(+dj.prev.dji, +dj.last.dji))}, 나스닥 ${sp(pc(+d.prev.ixic, +d.last.ixic))}, VIX ${f1(+v.vix)}${+v.vix >= 30 ? '(공포 국면)' : +v.vix >= 20 ? '(불안)' : ''}.`,
+      (() => { const it = window.mxOpp(); if (!Array.isArray(it)) return ''; const o = window.mxOppVerdict(it); return `기회 신호(시장 → 기회 신호 탭): ${o.total}개 중 ${o.n}개 켜짐. ${o.text}`; })(),
     ];
   });
 
@@ -2384,6 +2624,15 @@ dash.draw('debt-check', (el) => {
       `유가(WTI)는 ${f1(+w.last.wti)}달러로 한 달 새 ${sp(pc(+w.prev.wti, +w.last.wti))}, 달러 인덱스는 ${sp(pc(+x.prev.dxy, +x.last.dxy))}로 달러가 ${+x.last.dxy >= +x.prev.dxy ? '강해졌습니다' : '약해졌습니다'}.`,
       `10년 실질금리 ${f2(+rr.last.real10)}%(${sg(+rr.last.real10 - +rr.prev.real10)}), 기대인플레이션 ${f2(+be.last.bei10)}%(${sg(+be.last.bei10 - +be.prev.bei10)})입니다.`,
       `VIX는 ${f1(+v.last.vix)}${+v.last.vix >= 30 ? '(공포)' : +v.last.vix >= 20 ? '(불안)' : '(안정)'}, 하이일드 스프레드는 ${f2(+h.last.hy)}%p${+h.last.hy >= 5 ? '(신용 불안)' : +h.last.hy < 4 ? '(낙관)' : ''}입니다.`,
+    ];
+  });
+
+  brief('opp', ['opp_dd', 'opp_weekly', 'opp_macro', 'risk', 'markets'], () => {
+    const items = window.mxOpp(); if (!Array.isArray(items)) return [];
+    const v = window.mxOppVerdict(items), on = items.filter((i) => i.st === 'ok').map((i) => i.title);
+    return [
+      `상태 체크 ${v.total}개 중 기회 ${v.n}개, 비쌈 ${v.w}개입니다. ${v.text}`,
+      on.length ? `켜진 기회 신호: ${on.join(', ')}.` : '',
     ];
   });
 

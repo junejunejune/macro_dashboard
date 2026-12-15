@@ -58,6 +58,8 @@
 
 - 미국 금리 탭 맨 위 `#rate-guide`: "연준의 확성기(2년 이하)와 시장의 바로미터(10년)" 설명, `rate-ladder`(실효 연방기금금리와 만기별 상관계수 막대), `rate-example`(2024-09-17~2025-01-15 연준 −1.00%p 인하 중 10년물 +1.01%p, 기간 프리미엄 +0.70%p). `termprem.csv`(FRED Kim-Wright: THREEFY10 모형 10년 금리, THREEFYTP10 기간 프리미엄, expected = 둘의 차이), `ch-tp` 두 칸 차트.
 
+- 기회 신호(시장 → 기회 신호 탭 `#opp`): 버핏식 "좋은 기업을 싸게 살 때"를 보는 탭. `opp_weekly.csv`(NFCI 금요일 기준 주간, 2007~: nfci, t10y3m, walcl·rrp·tga 조 달러, sp500, liq = walcl−rrp−tga. NFCI 외 지표는 그날까지의 마지막 값), `opp_macro.csv`(월별 1990~: sahm, 분기 달에만 mktcap(NCBEILQ027S, 조 달러)·gdp·buffett %). `opp_dd` 계산 = 나스닥·M7 지수의 그때까지 최고점 대비 하락률. `window.mxBuffett`(마지막 분기 값 × 그 뒤 S&P 500 변화 = 지금 추정, 최근 10년 백분위), `window.mxOpp()`(상태 체크 7개: 고점 대비 하락, M7 종목별 할인, 버핏 지표, 하이일드, VIX, NFCI, 침체 신호 → `ok`=기회/`warn`=비쌈/`mid`), `window.mxOppVerdict`(종합 문장). 요약 탭 brief와 `b-opp`도 이 함수를 쓴다. `tb-m7dd` = M7 52주 고점·저점 대비 표.
+
 ## 지표 추가하는 법
 
 1. `scripts/fetch-data.mjs`의 `jobs`에 묶음을 추가하거나 기존 묶음에 열을 추가한다.

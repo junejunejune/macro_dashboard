@@ -94,7 +94,15 @@
     "termprem": {
       "updated": "2026-12-14T09:53:51.843Z",
       "error": null
+    },
+    "opp_weekly": {
+      "updated": "2026-12-15T03:38:27.462Z",
+      "error": null
+    },
+    "opp_macro": {
+      "updated": "2026-12-15T03:38:27.462Z",
+      "error": null
     }
   },
-  "checked": "2026-12-14T09:53:51.843Z"
+  "checked": "2026-12-15T03:38:27.462Z"
 }

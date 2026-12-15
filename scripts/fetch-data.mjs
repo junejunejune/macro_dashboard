@@ -321,6 +321,42 @@ const jobs = {
     save('risk.csv', days.map((day) => ({ date: day, ...Object.fromEntries(Object.keys(ids).map((k) => [k, d[k].get(day) ?? null])) })), ['date', ...Object.keys(ids)]);
   },
 
+  // 기회 신호(주간, 2007~): 금융환경지수, 10년−3개월 금리차, 연준 순유동성, S&P 500
+  // 날짜는 NFCI 발표 기준일(금요일). 다른 지표는 그날까지의 마지막 값
+  async opp_weekly() {
+    const ids = {
+      nfci: 'NFCI', // 시카고 연은 금융환경지수(0 = 평균, +면 긴축·스트레스)
+      t10y3m: 'T10Y3M', // 10년 − 3개월 국채 금리차(%p), 음수 = 역전
+      walcl: 'WALCL', // 연준 총자산(백만 달러, 수요일)
+      rrp: 'RRPONTSYD', // 역레포 잔액(십억 달러)
+      tga: 'WTREGEN', // 재무부 일반계정 잔고(백만 달러, 수요일)
+      sp500: 'SP500', // S&P 500(최근 10년만 제공)
+    };
+    const d = {};
+    for (const [k, id] of Object.entries(ids)) d[k] = [...(await fred(id, '2007-01-01'))].sort((a, b) => a[0].localeCompare(b[0]));
+    const asof = (arr, day) => { let v = null; for (const [t, x] of arr) { if (t > day) break; v = x; } return v; };
+    const days = d.nfci.map(([t]) => t);
+    const unit = { walcl: 1e-6, rrp: 1e-3, tga: 1e-6 }; // → 조 달러
+    save('opp_weekly.csv', days.map((day) => {
+      const o = { date: day };
+      for (const k of Object.keys(ids)) { const v = k === 'nfci' ? d.nfci.find(([t]) => t === day)[1] : asof(d[k], day); o[k] = v == null ? null : round(v * (unit[k] || 1), k === 'sp500' ? 2 : 3); }
+      o.liq = o.walcl != null && o.rrp != null && o.tga != null ? round(o.walcl - o.rrp - o.tga, 3) : null;
+      return o;
+    }), ['date', ...Object.keys(ids), 'liq']);
+  },
+
+  // 기회 신호(월별, 1990~): 삼(Sahm) 침체 지표, 버핏 지표(비금융 기업 주식 시가총액 ÷ GDP, 분기)
+  async opp_macro() {
+    const sahm = await fred('SAHMREALTIME', '1990-01-01');
+    const cap = await fred('NCBEILQ027S', '1990-01-01'); // 백만 달러, 분기 말 잔액(날짜는 분기 첫날)
+    const gdp = await fred('GDP', '1990-01-01'); // 십억 달러, 연율
+    const ms = months(new Map([...sahm].map(([t, v]) => [ym(t), v])), new Map([...cap].map(([t, v]) => [ym(t), v])));
+    save('opp_macro.csv', ms.map((m) => {
+      const c = cap.get(m + '-01'), g = gdp.get(m + '-01');
+      return { month: m, sahm: sahm.get(m + '-01') ?? null, mktcap: c != null ? round(c / 1e6, 2) : null, gdp: g != null ? round(g / 1e3, 2) : null, buffett: c != null && g != null ? round(c / 1e3 / g * 100, 1) : null };
+    }), ['month', 'sahm', 'mktcap', 'gdp', 'buffett']);
+  },
+
   // 최근 이벤트(각 종류 직전 3개): 연준·한국은행 기준금리 변경, 미국 고용·CPI 발표
   // 고용·CPI는 ALFRED(FRED 과거 발표 기록)에서 실제 발표일과 그날 처음 발표된 값을 가져옴
   async events() {
