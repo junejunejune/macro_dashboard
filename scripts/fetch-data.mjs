@@ -602,8 +602,12 @@ for (const [name, job] of Object.entries(jobs)) {
     meta.datasets[name] = { ...(meta.datasets[name] || {}), updated: now, error: null };
   } catch (e) {
     failed++;
-    meta.datasets[name] = { ...(meta.datasets[name] || {}), error: e.message, failedAt: now };
-    console.log(`::warning title=${name} 갱신 실패::${e.message}`);
+    // 오류 문장은 공개되는 meta.json에 커밋되므로 Secret 값을 지웁니다(curl 명령줄이 통째로 들어올 수 있음).
+    const msg = [process.env.SEC_USER_AGENT, process.env.ECOS_API_KEY]
+      .filter((v) => v && v.length > 3)
+      .reduce((m, v) => m.split(v).join('***'), String(e.message)).split('\n')[0].slice(0, 300);
+    meta.datasets[name] = { ...(meta.datasets[name] || {}), error: msg, failedAt: now };
+    console.log(`::warning title=${name} 갱신 실패::${msg}`);
   }
 }
 meta.checked = now;
