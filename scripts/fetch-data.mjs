@@ -430,6 +430,22 @@ const jobs = {
     save('firms.csv', out, ['ticker', 'name', 'group', 'asof', 'cash', 'lt_inv', 'debt', 'net_cash', 'ocf_ttm', 'capex_ttm', 'fcf_ttm', 'rev_ttm', 'gm', 'buyback_ttm', 'acq_ttm', 'shares_m', 'price', 'mktcap'], 10);
   },
 
+  // 연준 통화정책 보도자료(RSS): FOMC 성명·경제전망·의사록. 새 발표가 정리 글(data/stance_notes.json)보다 새로우면 화면에 "정리 전" 표시
+  async fed_feed() {
+    const x = await get('https://www.federalreserve.gov/feeds/press_monetary.xml');
+    const strip = (t) => t.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&').trim();
+    const rows = [...x.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, it]) => {
+      const tag = (n) => strip((it.match(new RegExp(`<${n}>([\\s\\S]*?)</${n}>`)) || [, ''])[1]);
+      const title = tag('title'), link = tag('link'), d = new Date(tag('pubDate'));
+      const kind = /issues FOMC statement/i.test(title) ? 'statement' : /economic projections/i.test(title) ? 'sep' : /^Minutes of the Federal Open Market Committee/i.test(title) ? 'minutes' : null;
+      return kind && !Number.isNaN(+d) ? { date: d.toISOString().slice(0, 10), kind, title: title.replace(/,/g, ' ').replace(/\s+/g, ' '), link } : null;
+    }).filter(Boolean);
+    // RSS는 최근 것만 주므로 이전 파일과 합침(링크 기준)
+    const old = existsSync(new URL('fed_feed.csv', OUT)) ? readFileSync(new URL('fed_feed.csv', OUT), 'utf8').trim().split('\n').slice(1).map((l) => { const [date, kind, title, link] = l.split(','); return { date, kind, title, link }; }) : [];
+    const all = [...new Map([...old, ...rows].map((r) => [r.link, r])).values()].sort((a, b) => a.date.localeCompare(b.date));
+    save('fed_feed.csv', all, ['date', 'kind', 'title', 'link'], 1);
+  },
+
   // 최근 이벤트(각 종류 직전 3개): 연준·한국은행 기준금리 변경, 미국 고용·CPI 발표
   // 고용·CPI는 ALFRED(FRED 과거 발표 기록)에서 실제 발표일과 그날 처음 발표된 값을 가져옴
   async events() {

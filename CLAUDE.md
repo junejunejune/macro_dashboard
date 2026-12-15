@@ -63,6 +63,8 @@
 - 관심 기업(시장 → 관심 기업 탭 `#firms`): `firms.csv`(`firms` 묶음, 미 SEC companyfacts XBRL + Yahoo 가격. 십억 달러: cash=현금+단기 투자, lt_inv=장기 투자증권, debt=장기+1년 내 만기+CP, net_cash, ocf/capex/fcf/rev/buyback/acq는 최근 12개월 = 마지막 연간 + 올해 누적 − 작년 같은 기간 누적, gm=GrossProfit÷매출(공시 안 하거나 5% 이하면 빈 칸), shares_m, mktcap). 회사마다 계정 이름이 달라 후보 목록을 차례로 찾는다. 새 기업은 `firms`의 `list`(티커, CIK, 이름, 그룹)와 `markets`의 `syms`, `index.html`의 `AIG`(또는 `M7`)에 같이 넣는다. `window.mxFirms`(인수 여력 = 순현금 + 1년 FCF, 시총 대비, 설비투자÷영업CF), `tb-firms` 표(화면은 억 달러), `tb-m7dd`(M7+AI 성장 52주 위치, 이 탭으로 옮김). `opp_dd`에 AI 성장 8종목 동일가중 지수(`ai`, 모두 상장된 날 = 100) 추가. SEC User-Agent는 Secret `SEC_USER_AGENT`(없으면 일반 이름).
 - 거시 위험 신호(요약 탭 맨 위 `#risk-guide`): `window.mxMacro()` 10개(근원 PCE, 연준 최근 6개월 방향, 10년물, 고용(삼 지표·3개월 평균), 실업수당 4주 평균 vs 1년 최저, 하이일드, 10년−3개월 역전·최근 6개월 내 해소, NFCI, 달러·유가 3개월 급등, 버핏 지표) → `warn`=주의/`ok`=완화/`mid`. `macro-risk`, `macro-verdict`, 요약 brief 한 줄.
 
+- 연준·재무부 기조(미국 경제 → 연준·재무부 탭 `#stance`): 자동 판단 `window.mxFed()`(최근 금리 결정, 실질 기준금리 = 상단 − 근원 PCE, 2년물 − 실효금리, 연준 총자산 3개월 변화 → `fed-check`/`fed-verdict`, score 합계로 매파·비둘기파), `window.mxTsy()`(T-bill 비중, 장기물 발행 비중 3개월 vs 1년, TGA 4주, 12개월 적자 → `tsy-check`/`tsy-verdict`). 정리 글은 손으로 쓰는 `data/stance_notes.json`(스크립트가 덮어쓰지 않음, 로더의 `JSONS`로 읽음): `{date, who: fed|treasury, event, tone, cls: warn|ok|mid, headline, plain[], why[], meaning[], next[], src[{title,url}]}`. 쉬운 말로, 숫자는 원문 확인 후. `fed_feed.csv`(`fed_feed` 묶음, 연준 통화정책 RSS의 FOMC 성명·경제전망·의사록, 이전 파일과 합침)와 재무부 리펀딩 일정(2·5·8·11월 첫 수요일, 계산)으로 정리 글보다 새 발표가 있으면 `stance-new`에 "아직 정리하지 않은 새 발표"를 띄운다.
+
 ## 지표 추가하는 법
 
 1. `scripts/fetch-data.mjs`의 `jobs`에 묶음을 추가하거나 기존 묶음에 열을 추가한다.
