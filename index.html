@@ -20,7 +20,8 @@ try { const t = localStorage.getItem('mx-theme'); if (t === 'light' || t === 'da
 // data/*.csv 를 읽고, 아래 페이지 스크립트가 쓰는 dash.calc / dash.data / dash.draw 를 제공합니다.
 // 새 CSV를 추가하면 FILES에 이름을 넣으세요.
 window.dash = (() => {
-  const FILES = ['krw_value', 'money_supply', 'kr_rates', 'us_rates', 'us_macro', 'us_claims', 'markets', 'schd', 'schd_div', 'china_gold', 'wgc_cb', 'termprem', 'risk', 'events', 'fiscal', 'demog', 'auctions', 'tga', 'deficit', 'avgrate', 'us_debt', 'treasury_composition', 'treasury_issuance', 'opp_weekly', 'opp_macro', 'firms'];
+  const JSONS = ['stance_notes'];
+  const FILES = ['krw_value', 'money_supply', 'kr_rates', 'us_rates', 'us_macro', 'us_claims', 'markets', 'schd', 'schd_div', 'china_gold', 'wgc_cb', 'termprem', 'risk', 'events', 'fiscal', 'demog', 'auctions', 'tga', 'deficit', 'avgrate', 'us_debt', 'treasury_composition', 'treasury_issuance', 'opp_weekly', 'opp_macro', 'firms', 'fed_feed'];
   const raw = {}, calcs = {}, cache = {}, draws = [];
   let status = 'loading';
   const runOne = (name, fn) => document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => {
@@ -49,6 +50,8 @@ window.dash = (() => {
   Promise.all([
     ...FILES.map((f) => d3.csv(`data/${f}.csv?v=${v}`).then((rows) => { raw[f] = rows; })),
     d3.json(`data/meta.json?v=${v}`).then((m) => { api.meta = m; }).catch(() => {}),
+    // 손으로 쓰는 JSON(스크립트가 덮어쓰지 않음): 연준·재무부 기조 정리 글
+    ...JSONS.map((f) => d3.json(`data/${f}.json?v=${v}`).then((j) => { raw[f] = j; }).catch(() => { raw[f] = []; })),
   ]).then(() => { status = 'ok'; redraw(); }, (e) => { console.error(e); status = 'error'; redraw(); });
   document.addEventListener('DOMContentLoaded', redraw);
   let w = innerWidth, t;
@@ -143,6 +146,21 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .mx-tile small .mx-down { color: var(--s1); }
 .mx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
 .mx-full { grid-column: 1 / -1; }
+.mx-notes { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.mx-note { border: 1px solid var(--color-border-line); border-radius: 8px; padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: 6px; }
+.mx-note header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mx-note header b { font-weight: var(--cds-font-weight-medium); font-size: 14.5px; }
+.mx-note header time { color: var(--color-fg-muted); font-size: 12.5px; }
+.mx-note .mx-note-head { margin: 0; font-size: 14px; line-height: 1.6; color: var(--color-fg); font-weight: 500; }
+.mx-note h5 { margin: 6px 0 0; font-size: 12.5px; color: var(--color-fg-muted); font-weight: 600; }
+.mx-note ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.65; color: var(--color-fg); }
+.mx-note .mx-src { font-size: 12px; color: var(--color-fg-muted); }
+.mx-note .mx-src a { color: inherit; }
+.mx-chip.mx-who { color: var(--color-bg); background: var(--s1); }
+.mx-chip.mx-who.mx-tsy { background: var(--s6); }
+.mx-note-new:empty { display: none; }
+.mx-note-new { border: 1px dashed var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.6; }
+.mx-note-new a { color: inherit; }
 .mx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
 .mx-card h3 { margin: 0; font-size: 15.5px; font-weight: var(--cds-font-weight-medium); line-height: 1.4; text-wrap: balance; }
 .mx-card p { margin: 0; font-size: 13px; color: var(--color-fg-muted); line-height: 1.55; }
@@ -279,6 +297,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       <button class="mx-tab" role="tab" data-tab="kr-rates" data-group="korea" aria-selected="false" hidden>한국 금리</button>
       <button class="mx-tab" role="tab" data-tab="us-rates" data-group="us" aria-selected="false" hidden>미국 금리</button>
       <button class="mx-tab" role="tab" data-tab="us-macro" data-group="us" aria-selected="false" hidden>물가·고용</button>
+      <button class="mx-tab" role="tab" data-tab="stance" data-group="us" aria-selected="false" hidden>연준·재무부</button>
       <button class="mx-tab" role="tab" data-tab="markets" data-group="mkt" aria-selected="false" hidden>증시·금</button>
       <button class="mx-tab" role="tab" data-tab="risk" data-group="mkt" aria-selected="false" hidden>유가·달러·위험</button>
       <button class="mx-tab" role="tab" data-tab="opp" data-group="mkt" aria-selected="false" hidden>기회 신호</button>
@@ -697,6 +716,44 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
         <div class="mx-tablewrap"><table class="mx-table" aria-label="관심 기업 52주 고점 대비"><thead><tr><th>종목</th><th>구분</th><th>현재가</th><th>52주 고점 대비</th><th>52주 저점 대비</th><th>1년 수익률</th></tr></thead><tbody data-draw="tb-m7dd" data-source="markets"></tbody></table></div>
         <details class="mx-how" open><summary>이 표 읽는 법</summary><ul><li>고점 대비 −25%보다 많이 빠진 종목은 주황색으로 표시합니다. 위 표에서 인수 여력과 이익률이 탄탄한데 시장 분위기 때문에 빠졌다면 관심 있게 볼 후보입니다.</li><li>주가만 보지 말고, 빠진 이유가 일시적인지(시장 공포, 일회성 비용) 구조적인지(경쟁자 등장, 가격 인하 경쟁)를 따로 확인해야 합니다.</li></ul></details>
       </div>
+    </div>
+  </section>
+
+  <!-- 연준·재무부 기조 -->
+  <section class="mx-sec" id="stance" data-sec="stance" hidden>
+    <h2>연준·재무부 기조</h2>
+    <ul class="mx-brief" data-draw="b-stance" aria-label="연준·재무부 기조 요약"></ul>
+    <div class="mx-card mx-guide" id="stance-guide">
+      <h3>이 탭 쉽게 읽기</h3>
+      <p class="mx-lead">한 줄 요약: 미국에서 돈의 흐름을 정하는 두 기관, <b>연준(금리를 정함)</b>과 <b>재무부(나라 빚을 어떻게 낼지 정함)</b>가 지금 <b>돈을 조이는지 푸는지</b>를 봅니다.</p>
+      <div class="mx-flow" aria-label="두 기관의 역할">
+        <span>연준<br><small>기준금리·대차대조표</small></span><i>→</i><span>단기 금리·달러<br><small>예금 이자, 대출 금리</small></span><i>·</i><span>재무부<br><small>국채를 얼마나, 어떤 만기로</small></span><i>→</i><span>장기 금리<br><small>주식 밸류에이션, 주담대 고정금리</small></span>
+      </div>
+      <details class="mx-how" open>
+        <summary>용어 쉽게</summary>
+        <ul>
+          <li><b>매파</b>: 물가를 잡으려고 금리를 올리거나 높게 두려는 쪽(긴축). <b>비둘기파</b>: 경기를 살리려고 금리를 내리려는 쪽(완화).</li>
+          <li><b>점도표</b>: 연준 위원 19명이 각자 예상하는 앞으로의 금리를 점으로 찍은 표. 3·6·9·12월 회의 때 나옵니다. 중앙값이 오르면 매파 쪽으로 기운 것입니다.</li>
+          <li><b>리펀딩(분기 국채 발행 계획)</b>: 재무부가 2·5·8·11월 첫 수요일에 앞으로 석 달 동안 국채를 얼마나, 어떤 만기로 팔지 발표합니다. 장기물을 늘리면 장기 금리를 밀어올리고, 단기채(T-bill)로 메우면 장기 금리 부담은 덜하지만 금리 변화에 이자 비용이 민감해집니다.</li>
+          <li><b>TGA</b>: 재무부의 연준 통장. 여기에 현금을 쌓으면 그만큼 시중의 돈이 빠지고, 꺼내 쓰면 돈이 풀립니다.</li>
+        </ul>
+      </details>
+    </div>
+    <div class="mx-grid">
+      <div class="mx-card mx-guide" id="card-fedstance"><h3>연준 지금 기조</h3>
+        <p class="mx-verdict" data-draw="fed-verdict"></p>
+        <ul class="mx-check" data-draw="fed-check"></ul>
+      </div>
+      <div class="mx-card mx-guide" id="card-tsystance"><h3>재무부 지금 기조</h3>
+        <p class="mx-verdict" data-draw="tsy-verdict"></p>
+        <ul class="mx-check" data-draw="tsy-check"></ul>
+      </div>
+    </div>
+    <div class="mx-card mx-guide" id="stance-notes">
+      <h3>주요 발표 정리</h3>
+      <p class="mx-sub">연준 회의(FOMC)와 재무부 분기 국채 발행 계획이 나올 때마다 쉬운 말로 정리합니다. 최신 순.</p>
+      <div class="mx-note-new" data-draw="stance-new"></div>
+      <div class="mx-notes" data-draw="stance-notes"></div>
     </div>
   </section>
 
@@ -1830,7 +1887,7 @@ dash.draw('f-t10y', (el) => {
 
 // ---------- 탭과 기간 ----------
 (() => {
-  const ids = ['summary', 'krw', 'kr-rates', 'us-rates', 'us-macro', 'markets', 'risk', 'opp', 'firms', 'us-debt', 'demog'];
+  const ids = ['summary', 'krw', 'kr-rates', 'us-rates', 'us-macro', 'stance', 'markets', 'risk', 'opp', 'firms', 'us-debt', 'demog'];
   const groupOf = (id) => document.querySelector(`.mx-tab[data-tab="${id}"]`)?.dataset.group;
   const lastIn = {}; // 묶음마다 마지막으로 본 탭
   const open = (id) => {
@@ -2146,6 +2203,145 @@ dash.draw('macro-verdict', (el) => {
   const b = document.createElement('b'); b.textContent = `종합: ${v.total}개 중 주의 ${v.n}개.`;
   el.replaceChildren(b, document.createTextNode(' ' + v.text));
 });
+</script>
+
+<script>
+// ---------- 연준·재무부 기조 ----------
+(() => {
+  const ok = (v) => v !== null && v !== undefined && v !== '';
+  const f1 = d3.format('.1f'), f2 = d3.format('.2f');
+  const krDate = (d) => `${d.slice(0, 4)}년 ${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
+  const need = (ids) => { const ds = ids.map((i) => dash.data(i)); if (ds.some((d) => d.status !== 'ok' || !Array.isArray(d.data) || !d.data.length)) return ds.some((d) => d.status === 'error') ? 'error' : null; return ds.map((d) => d.data); };
+  const chips = (el, items, label) => {
+    if (!Array.isArray(items)) { el.replaceChildren(); const li = document.createElement('li'); li.className = 'mx-msg'; li.textContent = items === 'error' ? '데이터를 불러오지 못했습니다.' : '불러오는 중…'; el.appendChild(li); return; }
+    el.replaceChildren(...items.map((it) => {
+      const li = document.createElement('li');
+      const chip = document.createElement('span'); chip.className = `mx-chip mx-${it.st}`; chip.textContent = label[it.st];
+      const b = document.createElement('b'); b.textContent = it.title;
+      const p = document.createElement('p'); p.textContent = it.text;
+      const head = document.createElement('div'); head.append(chip, b);
+      li.append(head, p); return li;
+    }));
+  };
+  // 재무부 분기 발표일: 2·5·8·11월 첫 수요일
+  const refundings = (fromIso, n = 6) => {
+    const out = []; let y = +fromIso.slice(0, 4) - 1;
+    while (out.length < n + 8) { for (const m of [1, 4, 7, 10]) { const d = new Date(Date.UTC(y, m, 1)); while (d.getUTCDay() !== 3) d.setUTCDate(d.getUTCDate() + 1); out.push(d.toISOString().slice(0, 10)); } y++; }
+    return out;
+  };
+
+  // 연준: st = warn(긴축 쪽) / ok(완화 쪽) / mid
+  window.mxFed = () => {
+    const d = need(['events', 'us_rates', 'inflation', 'opp_weekly']); if (!Array.isArray(d)) return d;
+    const [evs, us, inf, wk] = d, items = [];
+    const fed = evs.filter((e) => e.kind === 'fed'), L = fed.at(-1);
+    if (L) {
+      const days = (Date.now() - Date.parse(L.date)) / 864e5, c = +L.c, recent = days <= 183;
+      const yr = fed.filter((e) => (Date.now() - Date.parse(e.date)) / 864e5 <= 365), up = yr.filter((e) => +e.c > 0).length, dn = yr.filter((e) => +e.c < 0).length;
+      items.push({ st: recent ? (c > 0 ? 'warn' : 'ok') : 'mid', title: '최근 금리 결정', score: recent ? Math.sign(c) : 0,
+        text: `${krDate(L.date)} ${f2(Math.abs(c))}%p ${c > 0 ? '인상' : '인하'}해 지금 ${f2(+L.a)}~${f2(+L.b)}%입니다. 최근 1년 동안 인상 ${up}번, 인하 ${dn}번. ${recent ? (c > 0 ? '돈줄을 조이는 중입니다.' : '돈줄을 푸는 중입니다.') : '반년 넘게 그대로입니다.'}` });
+    }
+    const u = us.filter((r) => ok(r.fed_upper) && ok(r.effr) && ok(r.t2y)).at(-1);
+    const p = inf.filter((r) => ok(r.core_pce_yoy)).at(-1);
+    if (u && p) {
+      const real = +u.fed_upper - +p.core_pce_yoy;
+      items.push({ st: real >= 1 ? 'warn' : real < 0 ? 'ok' : 'mid', title: '실질 기준금리', score: real >= 1 ? 1 : real < 0 ? -1 : 0,
+        text: `기준금리 상단 ${f2(+u.fed_upper)}% − 근원 PCE 물가 ${f2(+p.core_pce_yoy)}% = ${f2(real)}%p. ${real >= 1 ? '물가보다 금리가 충분히 높아 경기를 누르는(긴축적) 수준입니다.' : real < 0 ? '금리가 물가보다 낮아 오히려 돈을 푸는(완화적) 수준입니다.' : '물가보다 약간 높은, 중립에 가까운 수준입니다.'}` });
+      const exp = +u.t2y - +u.effr;
+      items.push({ st: exp > 0.2 ? 'warn' : exp < -0.2 ? 'ok' : 'mid', title: '시장이 보는 앞으로 금리', score: exp > 0.2 ? 1 : exp < -0.2 ? -1 : 0,
+        text: `2년 국채 ${f2(+u.t2y)}% − 실효 기준금리 ${f2(+u.effr)}% = ${exp >= 0 ? '+' : '−'}${f2(Math.abs(exp))}%p. ${exp > 0.2 ? '시장은 앞으로 2년 동안 금리가 더 오를 것으로 봅니다.' : exp < -0.2 ? '시장은 앞으로 금리가 내려갈 것으로 봅니다.' : '시장은 금리가 지금 근처에 머물 것으로 봅니다.'}` });
+    }
+    const w = wk.filter((r) => ok(r.walcl));
+    if (w.length > 14) {
+      const a = +w.at(-14).walcl, b = +w.at(-1).walcl, ch = (b / a - 1) * 100;
+      items.push({ st: ch < -1 ? 'warn' : ch > 1 ? 'ok' : 'mid', title: '연준 대차대조표', score: 0,
+        text: `연준 총자산 ${f2(b)}조 달러, 3개월 동안 ${ch >= 0 ? '+' : '−'}${f1(Math.abs(ch))}%. ${ch < -1 ? '국채를 줄이며 돈을 거둬들이는 중(양적긴축)입니다.' : ch > 1 ? '자산을 늘리며 돈을 푸는 중입니다.' : '규모를 거의 그대로 두고 있습니다. 은행 준비금을 "충분히" 유지하는 수준에서 단기 국채만 사고 있습니다.'}` });
+    }
+    return items;
+  };
+  window.mxTsy = () => {
+    const d = need(['treasury_composition', 'iss_share', 'tga', 'deficit']); if (!Array.isArray(d)) return d;
+    const [tc, iss, tga, dfc] = d, items = [];
+    const sh = (r) => +r.bills / (+r.bills + +r.notes + +r.bonds + +r.tips + +r.frn) * 100;
+    const b = sh(tc.at(-1)), b12 = tc.length > 12 ? sh(tc.at(-13)) : null;
+    items.push({ st: b > 20 ? 'warn' : b < 15 ? 'ok' : 'mid', title: '단기채(T-bill) 의존', short: b > 20,
+      text: `국채 중 ${f1(b)}%가 만기 1년 이하 단기채입니다${b12 !== null ? `(1년 전 ${f1(b12)}%)` : ''}. ${b > 20 ? '권고 범위(15~20%)보다 높습니다. 장기 금리를 자극하지 않으려 단기로 빌리는 중인데, 금리가 오르면 이자 비용이 빨리 늘어납니다.' : '권고 범위 안입니다.'}` });
+    const v = iss.filter((r) => ok(r.coupon_share)).map((r) => +r.coupon_share);
+    if (v.length >= 15) {
+      const a3 = d3.mean(v.slice(-3)), a12 = d3.mean(v.slice(-15, -3)), dd = a3 - a12;
+      items.push({ st: dd > 2 ? 'warn' : dd < -2 ? 'ok' : 'mid', title: '장기물(2년 이상) 발행', longUp: dd > 2,
+        text: `최근 3개월 발행액 중 장기물 비중 ${f1(a3)}%(그 전 1년 ${f1(a12)}%). ${dd > 2 ? '장기 국채 공급을 늘리고 있어 장기 금리에 부담입니다.' : dd < -2 ? '장기물 비중을 줄여 장기 금리 부담을 덜고 있습니다.' : '장기물 공급은 약속대로 그대로입니다.'}` });
+    }
+    const t = tga.filter((r) => ok(r.tga));
+    if (t.length > 5) {
+      const L = +t.at(-1).tga, P = +t.at(-5).tga, dd = (L - P) * 1e4;
+      items.push({ st: dd > 1500 ? 'warn' : dd < -1500 ? 'ok' : 'mid', title: '재무부 통장(TGA)',
+        text: `${f2(L)}조 달러, 4주 동안 ${d3.format(',.0f')(Math.abs(dd))}억 달러 ${dd >= 0 ? '늘었습니다' : '줄었습니다'}. ${dd > 1500 ? '현금을 쌓는 중이라 시중 돈이 빠집니다.' : dd < -1500 ? '현금을 꺼내 써서 시중에 돈이 풀립니다.' : '시중 유동성에 큰 영향은 없습니다.'}` });
+    }
+    const D = dfc.at(-1), Y = dfc.find((r) => r.month === `${+D.month.slice(0, 4) - 1}${D.month.slice(4)}`);
+    if (D) items.push({ st: Y && +D.deficit_12m > +Y.deficit_12m * 1.1 ? 'warn' : Y && +D.deficit_12m < +Y.deficit_12m * 0.9 ? 'ok' : 'mid', title: '재정적자(최근 12개월)',
+      text: `${f2(+D.deficit_12m)}조 달러${Y ? `(1년 전 ${f2(+Y.deficit_12m)}조)` : ''}. 적자가 클수록 재무부가 팔아야 할 국채가 늘어납니다.` });
+    return items;
+  };
+
+  dash.draw('fed-check', (el) => chips(el, window.mxFed(), { warn: '긴축', ok: '완화', mid: '중립' }));
+  dash.draw('tsy-check', (el) => chips(el, window.mxTsy(), { warn: '부담', ok: '완화', mid: '보통' }));
+  window.mxFedVerdict = (it) => { const s = d3.sum(it, (i) => i.score || 0); return s >= 2 ? ['매파 (긴축)', '연준은 물가를 잡기 위해 돈줄을 조이고 있습니다. 금리가 높게 오래 유지될 가능성이 큽니다.'] : s <= -2 ? ['비둘기파 (완화)', '연준은 경기를 받치기 위해 돈줄을 풀고 있습니다.'] : s > 0 ? ['약한 매파', '긴축 쪽으로 기울어 있지만 서두르지는 않는 모습입니다.'] : s < 0 ? ['약한 비둘기파', '완화 쪽으로 기울어 있습니다.'] : ['중립', '어느 쪽으로도 뚜렷하게 기울지 않았습니다.']; };
+  window.mxTsyVerdict = (it) => { const sh = it.some((i) => i.short), up = it.some((i) => i.longUp); return up ? ['장기물 확대', '장기 국채 공급을 늘리고 있어 장기 금리 상승 압력이 커질 수 있습니다.'] : sh ? ['단기채 위주 (장기 금리 방어)', '장기 국채는 늘리지 않고 부족한 돈을 단기채로 메우는 중입니다. 장기 금리를 자극하지 않으려는 선택이지만, 언젠가 장기물을 늘려야 할 부담이 쌓이고 있습니다.'] : ['현상 유지', '발행 방식에 큰 변화가 없습니다.']; };
+  const verdict = (el, items, fn) => { if (!Array.isArray(items)) { el.textContent = ''; return; } const [a, b] = fn(items); const s = document.createElement('b'); s.textContent = `지금 기조: ${a}.`; el.replaceChildren(s, document.createTextNode(' ' + b)); };
+  dash.draw('fed-verdict', (el) => verdict(el, window.mxFed(), window.mxFedVerdict));
+  dash.draw('tsy-verdict', (el) => verdict(el, window.mxTsy(), window.mxTsyVerdict));
+
+  // 정리 글
+  dash.draw('stance-notes', (el) => {
+    const d = dash.data('stance_notes');
+    if (d.status !== 'ok') { el.replaceChildren(); return; }
+    const notes = [...d.data].sort((a, b) => b.date.localeCompare(a.date));
+    el.replaceChildren(...notes.map((n, i) => {
+      const art = document.createElement('article'); art.className = 'mx-note';
+      const h = document.createElement('header');
+      const who = document.createElement('span'); who.className = `mx-chip mx-who${n.who === 'treasury' ? ' mx-tsy' : ''}`; who.textContent = n.who === 'fed' ? '연준' : '재무부';
+      const b = document.createElement('b'); b.textContent = n.event;
+      const tone = document.createElement('span'); tone.className = `mx-chip mx-${n.cls || 'mid'}`; tone.textContent = n.tone;
+      const t = document.createElement('time'); t.dateTime = n.date; t.textContent = krDate(n.date);
+      h.append(who, b, tone, t);
+      const p = document.createElement('p'); p.className = 'mx-note-head'; p.textContent = n.headline;
+      art.append(h, p);
+      const body = document.createElement('details'); body.open = i < 2; // 최근 2개는 펼침
+      const sm = document.createElement('summary'); sm.textContent = '쉽게 풀어 읽기'; body.appendChild(sm);
+      for (const [k, label] of [['plain', '무슨 뜻인가'], ['why', '왜 그랬나'], ['meaning', '내 투자에 주는 의미'], ['next', '다음에 볼 것']]) {
+        if (!n[k] || !n[k].length) continue;
+        const h5 = document.createElement('h5'); h5.textContent = label;
+        const ul = document.createElement('ul'); n[k].forEach((x) => { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
+        body.append(h5, ul);
+      }
+      if (n.src && n.src.length) {
+        const s = document.createElement('p'); s.className = 'mx-src'; s.append('출처: ');
+        n.src.forEach((x, j) => { if (j) s.append(' · '); const a = document.createElement('a'); a.href = x.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = x.title; s.appendChild(a); });
+        body.appendChild(s);
+      }
+      art.appendChild(body);
+      return art;
+    }));
+  });
+  // 정리 전인 새 발표 알림
+  dash.draw('stance-new', (el) => {
+    const n = dash.data('stance_notes'), f = dash.data('fed_feed');
+    if (n.status !== 'ok') { el.replaceChildren(); return; }
+    const last = (who) => n.data.filter((x) => x.who === who).reduce((m, x) => (x.date > m ? x.date : m), '');
+    const parts = [];
+    const lf = last('fed');
+    const st = f.status === 'ok' ? f.data.filter((r) => r.kind === 'statement' && r.date > lf) : [];
+    st.forEach((r) => { const a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `연준 FOMC 성명(${krDate(r.date)})`; parts.push(a); });
+    const today = new Date().toISOString().slice(0, 10), lt = last('treasury');
+    refundings(lt || today).filter((d) => d > lt && d <= today).forEach((d) => { const a = document.createElement('a'); a.href = 'https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = `재무부 리펀딩(${krDate(d)})`; parts.push(a); });
+    if (!parts.length) { el.replaceChildren(); return; }
+    const b = document.createElement('b'); b.textContent = '아직 정리하지 않은 새 발표: ';
+    el.replaceChildren(b, ...parts.flatMap((a, i) => (i ? [', ', a] : [a])), '. 원문 링크를 먼저 확인하세요.');
+  });
+  // 다음 일정(요약 문장용)
+  window.mxNextRefunding = () => { const today = new Date().toISOString().slice(0, 10); return refundings(today).find((d) => d > today); };
+})();
 </script>
 
 <script>
@@ -2823,6 +3019,19 @@ dash.draw('debt-check', (el) => {
     return [
       `순현금(현금 − 부채)이 플러스인 곳은 ${r.length}곳 중 ${pos.length}곳이고, 인수 여력 1위는 ${r[0].name}(${d3.format(',.0f')(r[0].power * 10)}억 달러)입니다.`,
       disc ? disc.text : '',
+    ];
+  });
+
+  brief('stance', ['events', 'us_rates', 'inflation', 'opp_weekly', 'treasury_composition', 'iss_share', 'tga', 'deficit'], () => {
+    const fi = window.mxFed(), ti = window.mxTsy();
+    if (!Array.isArray(fi) || !Array.isArray(ti)) return [];
+    const [fa] = window.mxFedVerdict(fi), [ta] = window.mxTsyVerdict(ti);
+    const nd = dash.data('stance_notes'), last = nd.status === 'ok' ? [...nd.data].sort((a, b) => b.date.localeCompare(a.date))[0] : null;
+    const nr = window.mxNextRefunding();
+    return [
+      `연준은 ${fa}, 재무부는 ${ta} 기조입니다. 연준이 돈줄을 조이는 동안 재무부는 장기 금리를 자극하지 않으려 조심하는 조합인지 함께 보세요.`,
+      last ? `가장 최근 정리: ${last.event}(${+last.date.slice(5, 7)}월 ${+last.date.slice(8, 10)}일) — ${last.headline}` : '',
+      nr ? `다음 재무부 분기 발표는 ${nr.slice(0, 4)}년 ${+nr.slice(5, 7)}월 ${+nr.slice(8, 10)}일입니다.` : '',
     ];
   });
 
