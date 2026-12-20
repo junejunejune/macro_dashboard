@@ -3,127 +3,127 @@
     "krw_value": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXKOUS&cosd=2015-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "money_supply": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=M2SL&cosd=2015-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "kr_rates": {
-      "updated": "2026-12-19T01:03:39.965Z",
+      "updated": "2026-12-20T00:34:37.900Z",
       "error": null
     },
     "us_rates": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2019-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "us_debt": {
-      "updated": "2026-12-19T01:03:39.965Z",
+      "updated": "2026-12-20T00:34:37.900Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "treasury_composition": {
-      "updated": "2026-12-19T01:03:39.965Z",
+      "updated": "2026-12-20T00:34:37.900Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "treasury_issuance": {
-      "updated": "2026-12-19T01:03:39.965Z",
+      "updated": "2026-12-20T00:34:37.900Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "us_macro": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL&cosd=2014-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "us_claims": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA&cosd=2019-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "markets": {
-      "updated": "2026-12-19T01:03:39.965Z",
+      "updated": "2026-12-20T00:34:37.900Z",
       "error": null
     },
     "events": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFEDTARU&cosd=2015-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "risk": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO&cosd=2019-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "fiscal": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=FDEFX&cosd=2010-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "demog": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=SPDYNTFRTINKOR&cosd=1960-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "auctions": {
-      "updated": "2026-12-19T01:03:39.965Z",
+      "updated": "2026-12-20T00:34:37.900Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "tga": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=WDTGAL&cosd=2019-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "deficit": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=MTSR133FMS&cosd=2014-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "avgrate": {
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z",
-      "updated": "2026-12-19T01:03:39.965Z"
+      "updated": "2026-12-20T00:34:37.900Z"
     },
     "schd": {
-      "updated": "2026-12-19T01:03:39.965Z",
+      "updated": "2026-12-20T00:34:37.900Z",
       "error": null
     },
     "china_gold": {
-      "updated": "2026-12-19T01:03:39.965Z",
+      "updated": "2026-12-20T00:34:37.900Z",
       "error": null,
       "failedAt": "2026-12-01T10:28:59.504Z"
     },
     "wgc_cb": {
-      "updated": "2026-12-19T01:03:39.965Z",
+      "updated": "2026-12-20T00:34:37.900Z",
       "error": null
     },
     "termprem": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=THREEFY10&cosd=2015-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "opp_weekly": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=NFCI&cosd=2007-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "opp_macro": {
       "updated": "2026-12-18T01:16:59.323Z",
       "error": "요청 실패: https://fred.stlouisfed.org/graph/fredgraph.csv?id=SAHMREALTIME&cosd=1990-01-01",
-      "failedAt": "2026-12-19T01:03:39.965Z"
+      "failedAt": "2026-12-20T00:34:37.900Z"
     },
     "firms": {
-      "updated": "2026-12-19T01:03:39.965Z",
+      "updated": "2026-12-20T00:34:37.900Z",
       "error": null
     },
     "fed_feed": {
-      "updated": "2026-12-19T01:03:39.965Z",
+      "updated": "2026-12-20T00:34:37.900Z",
       "error": null
     }
   },
-  "checked": "2026-12-19T01:03:39.965Z"
+  "checked": "2026-12-20T00:34:37.900Z"
 }
