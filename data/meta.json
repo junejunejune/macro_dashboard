@@ -1,129 +1,129 @@
 {
   "datasets": {
     "krw_value": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "money_supply": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "kr_rates": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null
     },
     "us_rates": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "us_debt": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "treasury_composition": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "treasury_issuance": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "us_macro": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "us_claims": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "markets": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null
     },
     "events": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "risk": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "fiscal": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "demog": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "auctions": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z"
     },
     "tga": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "deficit": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "avgrate": {
       "error": null,
       "failedAt": "2026-11-27T03:58:54.196Z",
-      "updated": "2026-12-22T03:06:37.748Z"
+      "updated": "2026-12-23T01:59:19.280Z"
     },
     "schd": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null
     },
     "china_gold": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "wgc_cb": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null
     },
     "termprem": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "opp_weekly": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "opp_macro": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null,
       "failedAt": "2026-12-21T00:58:11.669Z"
     },
     "firms": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null
     },
     "fed_feed": {
-      "updated": "2026-12-22T03:06:37.748Z",
+      "updated": "2026-12-23T01:59:19.280Z",
       "error": null
     }
   },
-  "checked": "2026-12-22T03:06:37.748Z"
+  "checked": "2026-12-23T01:59:19.280Z"
 }
